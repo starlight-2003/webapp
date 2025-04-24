@@ -57,6 +57,8 @@ deploy_job:
   cache:
       paths:
         - webapps/shoeshop/target
+      variables:
+        MAVEN_OPTS: "-Dmaven.repo.local=$CI_PROJECT_DIR/webapps/shoeshop/.m2"
   script:
     - sed -i "s/DB_USER/$dbUser/g" $CI_PROJECT_DIR/webapps/shoeshop/src/main/resources/application.properties
     - sed -i "s/DB_PASS/$dbPass/g" $CI_PROJECT_DIR/webapps/shoeshop/src/main/resources/application.properties
