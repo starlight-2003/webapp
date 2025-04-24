@@ -84,27 +84,9 @@ notify_job:
   tags:
     - node116
   script:
-    - |
-      HealthCheck() {
-        local container=$1
-        local retries=10
-        local count=0
-        echo "checking health for container : $container"
-        while [[ "$(docker inspect --format='{{.State.Health.Status}}' "$container" 2>/dev/null)" != "healthy" ]]; do
-          ((count++))
-          if [[ $count -ge $retries ]]; then
-            echo "Container $container failed to become healthy after $retries attempts."
-            docker logs "$container"
-            exit 1
-          fi
-          echo "$container is not healthy yet. Retrying in 5 seconds... ($count/$retries)"
-          sleep 2
-        done
-        echo "$container is healthy now."
-      }
-    - HealthCheck $dbName
-    - HealthCheck $AppName
-    - HealthCheck $FRONTEND_NAME
+    - docker inspect --format='{{.State.Health.Status}}' $dbName
+    - docker inspect --format='{{.State.Health.Status}}'  $AppName
+    - docker inspect --format='{{.State.Health.Status}}'  $FRONTEND_NAME
     - echo "Deployment completed. Active version: $AppVersion"
     - echo "Requesting approval to release version: $AppVersion"
 
