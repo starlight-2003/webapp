@@ -107,3 +107,4 @@ notify_job:
     - HealthCheck $FRONTEND_NAME
     - echo "Deployment completed. Active version: $AppVersion"
     - echo "Requesting approval to release version: $AppVersion"
+
