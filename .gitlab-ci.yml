@@ -24,7 +24,7 @@ setup_job:
   tags:
     - node116
   script:
-    - cd $CI_PROJECT_DIR/webapps
+    - cd $CI_PROJECT_DIR
     - chmod +x trust_ssl.sh
     - ./trust_ssl.sh
     - echo "checking the images"
