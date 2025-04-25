@@ -67,7 +67,8 @@ deploy_job:
     - sed -i "s/DB_PASS/$dbPass/g" $CI_PROJECT_DIR/mariadb/init.sql
     - sed -i "s/DOMAIN/$DOMAIN_NAME/g" $CI_PROJECT_DIR/nginx/conf/default.conf
     - sed -i "s/APP/$AppName/g" $CI_PROJECT_DIR/nginx/conf/default.conf
-
+    - cat $CI_PROJECT_DIR/mariadb/init.sql
+    - cat $CI_PROJECT_DIR/nginx/conf/default.conf
     
     - docker rm -f $dbName $AppName $FRONTEND_NAME || true
     - docker volume rm -f db-data-$AppVersion || true
