@@ -24,7 +24,7 @@ setup_job:
   tags:
     - node116
   script:
-    - cd $CI_PROJECT_DIR
+    - cd $CI_PROJECT_DIR/webapps
     - chmod +x trust_ssl.sh
     - ./trust_ssl.sh
     - echo "checking the images"
@@ -40,18 +40,18 @@ build_job:
     - node116
   cache:
     paths:
-      - webapps/shoeshop/target
+      - $CI_PROJECT_DIR/webapps/shoeshop/shoeshop/target
   variables:
-    MAVEN_OPTS: "-Dmaven.repo.local=$CI_PROJECT_DIR/webapps/shoeshop/.m2"
+    MAVEN_OPTS: "-Dmaven.repo.local=$CI_PROJECT_DIR/webapps/shoeshop/shoeshop/.m2"
   script:
     - echo "Building the application"
-    - sed -i "s/DB_HOST/$dbName/g" webapps/shoeshop/src/main/resources/application.properties
-    - sed -i "s/DB_USER/$dbUser/g" webapps/shoeshop/src/main/resources/application.properties
-    - sed -i "s/DB_PASS/$dbPass/g" webapps/shoeshop/src/main/resources/application.properties
-    - sed -i "s/shoeshop/$database/g" webapps/shoeshop/src/main/resources/application.properties
-    - cat webapps/shoeshop/src/main/resources/application.properties
+    - sed -i "s/DB_HOST/$dbName/g" $CI_PROJECT_DIR/shoeshop/src/main/resources/application.properties
+    - sed -i "s/DB_USER/$dbUser/g" $CI_PROJECT_DIR/shoeshop/src/main/resources/application.properties
+    - sed -i "s/DB_PASS/$dbPass/g" $CI_PROJECT_DIR/shoeshop/src/main/resources/application.properties
+    - sed -i "s/shoeshop/$database/g" $CI_PROJECT_DIR/shoeshop/src/main/resources/application.properties
+    - cat $CI_PROJECT_DIR/shoeshop/src/main/resources/application.properties
     - docker run -d --rm -v $CI_PROJECT_DIR/webapps/shoeshop:/app -v "$HOME/.m2":/root/.m2 -w /app 10.6.18.16:5000/maven mvn clean package -DskipTests
-    - ls $CI_PROJECT_DIR/webapps/shoeshop/target
+    - ls $CI_PROJECT_DIR/shoeshop/shoeshop/target
 
 deploy_job:
   stage: deploy
@@ -59,12 +59,12 @@ deploy_job:
     - node116
   cache:
     paths:
-      - webapps/shoeshop/target
+      - $CI_PROJECT_DIR/webapps/shoeshop/shoeshop/target
   variables:
-    MAVEN_OPTS: "-Dmaven.repo.local=$CI_PROJECT_DIR/webapps/shoeshop/.m2"
+    MAVEN_OPTS: "-Dmaven.repo.local=$CI_PROJECT_DIR/webapps/shoeshop/shoeshop/.m2"
   script:
-    - sed -i "s/DB_USER/$dbUser/g" $CI_PROJECT_DIR/webapps/shoeshop/src/main/resources/application.properties
-    - sed -i "s/DB_PASS/$dbPass/g" $CI_PROJECT_DIR/webapps/shoeshop/src/main/resources/application.properties
+    - sed -i "s/DB_USER/$dbUser/g" $CI_PROJECT_DIR/webapps/mariadb/init.sql
+    - sed -i "s/DB_PASS/$dbPass/g" $CI_PROJECT_DIR/webapps/mariadb/init.sql
     - sed -i "s/DOMAIN/$DOMAIN_NAME/g" $CI_PROJECT_DIR/webapps/nginx/conf/default.conf
     - sed -i "s/APP/$AppName/g" $CI_PROJECT_DIR/webapps/nginx/conf/default.conf
 
