@@ -50,9 +50,9 @@ build_job:
     - sed -i "s/DB_USER/$dbUser/g" $CI_PROJECT_DIR/shoeshop/src/main/resources/application.properties
     - sed -i "s/DB_PASS/$dbPass/g" $CI_PROJECT_DIR/shoeshop/src/main/resources/application.properties
     - sed -i "s/shoeshop/$database/g" $CI_PROJECT_DIR/shoeshop/src/main/resources/application.properties
-    - cat $CI_PROJECT_DIR/shoeshop/src/main/resources/application.properties
+
     - docker run -d --rm -v $CI_PROJECT_DIR/shoeshop:/app -v "$HOME/.m2":/root/.m2 -w /app 10.6.18.16:5000/maven:3.6.1-jdk-13-alpine mvn clean package -DskipTests
-    - ls $CI_PROJECT_DIR/shoeshop/target
+    - ls $CI_PROJECT_DIR/shoeshop/shoeshop/target
 deploy_job:
   stage: deploy
   tags:
