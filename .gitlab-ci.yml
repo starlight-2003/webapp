@@ -44,7 +44,7 @@ build_job:
     - pwd
     # end 
     - mkdir target
-    - docker run -d --rm -v "$CI_PROJECT_DIR/shoeshop":/app -v "$CI_PROJECT_DIR/target":/app/target -w /app 10.6.18.16:5000/maven:3.6.1-jdk-13-alpine mvn install -DskipTests=true
+    - docker run -d --rm -v $CI_PROJECT_DIR/shoeshop:/app -v $CI_PROJECT_DIR/target:/app/target -w /app 10.6.18.16:5000/maven:3.6.1-jdk-13-alpine mvn install -DskipTests=true
     - ls -alh $CI_PROJECT_DIR/shoeshop/target
 deploy_job:
   stage: deploy
