@@ -42,7 +42,7 @@ build_job:
     - sleep 10
     # end 
     - docker run -d --rm -v $CI_PROJECT_DIR/shoeshop:/app -w /app 10.6.18.16:5000/maven:3.6.1-jdk-13-alpine mvn clean package -DskipTests
-    - ls $CI_PROJECT_DIR/shoeshop
+    - ls $CI_PROJECT_DIR/shoeshop/target/
 deploy_job:
   stage: deploy
   tags:
@@ -65,7 +65,7 @@ deploy_job:
     - docker run -d --name $dbName -p 3306:3306 --restart always -e MYSQL_PASSWORD="$dbPass" -e MYSQL_ROOT_PASSWORD="$dbPass" -e MARIADB_ALLOW_EMPTY_ROOT_PASSWORD=1 -v db-data-$AppVersion:/var/lib/mysql -v $CI_PROJECT_DIR/mariadb:/docker-entrypoint-initdb.d --network $CICD_Network $registry/mariadb
     
     
-    - ls $CI_PROJECT_DIR/shoeshop/target
+    - chmod +x $CI_PROJECT_DIR/shoeshop/target/shoe-ShopingCart-0.0.1-SNAPSHOT.jar
     - echo "Deploying the backend"
     - docker run --name $AppName --restart always -p 8080:8080 -v $CI_PROJECT_DIR/shoeshop/target:/app/target --network $CICD_Network $registry/openjdk:17-jdk-alpine sh -c 'java -jar /app/shoe-ShopingCart-0.0.1-SNAPSHOT.jar'
 
