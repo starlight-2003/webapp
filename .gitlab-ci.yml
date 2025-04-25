@@ -78,7 +78,7 @@ deploy_job:
 
     - ls $CI_PROJECT_DIR/shoeshop/shoeshop/target
     - echo "Deploying the backend"
-    - docker run --name $AppName --restart always -p 8080:8080 -v $CI_PROJECT_DIR/shoeshop/target:/app --network $CICD_Network $registry/openjdk:17-jdk-alpine sh -c 'java -jar /app/*.jar'
+    - docker run --name $AppName --restart always -p 8080:8080 -v $CI_PROJECT_DIR/shoeshop/shoeshop/target:/app --network $CICD_Network $registry/openjdk:17-jdk-alpine sh -c 'java -jar /app/*.jar'
 
     - echo "Deploying the Frontend"
     - docker run --name $FRONTEND_NAME --restart unless-stopped -p $FRONTEND_HTTP_PORT:80 -p $FRONTEND_HTTPS_PORT:443 -v $CI_PROJECT_DIR/nginx/conf/default.conf:/etc/nginx/conf.d/default.conf:ro --network $CICD_Network $registry/nginx
