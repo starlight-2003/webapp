@@ -24,7 +24,7 @@ setup_job:
   tags:
     - node116
   script:
-    - cd $CI_PROJECT_DIR/webapps
+    - cd $CI_PROJECT_DIR
     - chmod +x trust_ssl.sh
     - ./trust_ssl.sh
     - echo "checking the images"
@@ -40,9 +40,9 @@ build_job:
     - node116
   cache:
     paths:
-      - $CI_PROJECT_DIR/webapps/shoeshop/shoeshop/target
+      - $CI_PROJECT_DIR/shoeshop/shoeshop/target
   variables:
-    MAVEN_OPTS: "-Dmaven.repo.local=$CI_PROJECT_DIR/webapps/shoeshop/shoeshop/.m2"
+    MAVEN_OPTS: "-Dmaven.repo.local=$CI_PROJECT_DIR/shoeshop/shoeshop/.m2"
   script:
     - echo "Building the application"
     - sed -i "s/DB_HOST/$dbName/g" $CI_PROJECT_DIR/shoeshop/src/main/resources/application.properties
@@ -50,7 +50,7 @@ build_job:
     - sed -i "s/DB_PASS/$dbPass/g" $CI_PROJECT_DIR/shoeshop/src/main/resources/application.properties
     - sed -i "s/shoeshop/$database/g" $CI_PROJECT_DIR/shoeshop/src/main/resources/application.properties
     - cat $CI_PROJECT_DIR/shoeshop/src/main/resources/application.properties
-    - docker run -d --rm -v $CI_PROJECT_DIR/webapps/shoeshop:/app -v "$HOME/.m2":/root/.m2 -w /app 10.6.18.16:5000/maven mvn clean package -DskipTests
+    - docker run -d --rm -v $CI_PROJECT_DIR/shoeshop:/app -v "$HOME/.m2":/root/.m2 -w /app 10.6.18.16:5000/maven mvn clean package -DskipTests
     - ls $CI_PROJECT_DIR/shoeshop/shoeshop/target
 
 deploy_job:
@@ -59,27 +59,27 @@ deploy_job:
     - node116
   cache:
     paths:
-      - $CI_PROJECT_DIR/webapps/shoeshop/shoeshop/target
+      - $CI_PROJECT_DIR/shoeshop/shoeshop/target
   variables:
-    MAVEN_OPTS: "-Dmaven.repo.local=$CI_PROJECT_DIR/webapps/shoeshop/shoeshop/.m2"
+    MAVEN_OPTS: "-Dmaven.repo.local=$CI_PROJECT_DIR/shoeshop/shoeshop/.m2"
   script:
-    - sed -i "s/DB_USER/$dbUser/g" $CI_PROJECT_DIR/webapps/mariadb/init.sql
-    - sed -i "s/DB_PASS/$dbPass/g" $CI_PROJECT_DIR/webapps/mariadb/init.sql
-    - sed -i "s/DOMAIN/$DOMAIN_NAME/g" $CI_PROJECT_DIR/webapps/nginx/conf/default.conf
-    - sed -i "s/APP/$AppName/g" $CI_PROJECT_DIR/webapps/nginx/conf/default.conf
+    - sed -i "s/DB_USER/$dbUser/g" $CI_PROJECT_DIR/mariadb/init.sql
+    - sed -i "s/DB_PASS/$dbPass/g" $CI_PROJECT_DIR/mariadb/init.sql
+    - sed -i "s/DOMAIN/$DOMAIN_NAME/g" $CI_PROJECT_DIR/nginx/conf/default.conf
+    - sed -i "s/APP/$AppName/g" $CI_PROJECT_DIR/nginx/conf/default.conf
 
     
     - docker rm -f $dbName $AppName $FRONTEND_NAME || true
     - docker volume rm -f db-data-$AppVersion || true
 
     - echo "Deploying the Database"
-    - docker run --name $dbName -p 3306:3306 --restart always -e MYSQL_PASSWORD="$dbPass" -e MYSQL_ROOT_PASSWORD="$dbPass" -e MARIADB_ALLOW_EMPTY_ROOT_PASSWORD=1 -v db-data-$AppVersion:/var/lib/mysql -v $CI_PROJECT_DIR/webapps/mariadb:/docker-entrypoint-initdb.d --network $CICD_Network $registry/mariadb
+    - docker run --name $dbName -p 3306:3306 --restart always -e MYSQL_PASSWORD="$dbPass" -e MYSQL_ROOT_PASSWORD="$dbPass" -e MARIADB_ALLOW_EMPTY_ROOT_PASSWORD=1 -v db-data-$AppVersion:/var/lib/mysql -v $CI_PROJECT_DIR/mariadb:/docker-entrypoint-initdb.d --network $CICD_Network $registry/mariadb
 
     - echo "Deploying the Frontend"
-    - docker run --name $FRONTEND_NAME --restart unless-stopped -p $FRONTEND_HTTP_PORT:80 -p $FRONTEND_HTTPS_PORT:443 -v $CI_PROJECT_DIR/webapps/nginx/conf/default.conf:/etc/nginx/conf.d/default.conf:ro --network $CICD_Network $registry/nginx
+    - docker run --name $FRONTEND_NAME --restart unless-stopped -p $FRONTEND_HTTP_PORT:80 -p $FRONTEND_HTTPS_PORT:443 -v $CI_PROJECT_DIR/nginx/conf/default.conf:/etc/nginx/conf.d/default.conf:ro --network $CICD_Network $registry/nginx
 
     - echo "Deploying the backend"
-    - docker run --name $AppName --restart always -p 8080:8080 -v $CI_PROJECT_DIR/webapps/shoeshop/target:/app --network $CICD_Network --link $dbName $registry/openjdk:17-jdk-alpine  java -jar /app/*.jar
+    - docker run --name $AppName --restart always -p 8080:8080 -v $CI_PROJECT_DIR/shoeshop/target:/app --network $CICD_Network --link $dbName $registry/openjdk:17-jdk-alpine  java -jar /app/*.jar
     - docker ps
 
 notify_job:
