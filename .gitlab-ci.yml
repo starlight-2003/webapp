@@ -73,10 +73,9 @@ deploy_job:
     - docker run -d --name $dbName -p 3306:3306 --restart always -e MYSQL_PASSWORD="$dbPass" -e MYSQL_ROOT_PASSWORD="$dbPass" -e MARIADB_ALLOW_EMPTY_ROOT_PASSWORD=1 -v db-data-$AppVersion:/var/lib/mysql -v $CI_PROJECT_DIR/mariadb:/docker-entrypoint-initdb.d --network $CICD_Network $registry/mariadb
     
     
-    - chmod +x $CI_PROJECT_DIR/shoeshop/shoeshop/target
-    - ls $CI_PROJECT_DIR/shoeshop/shoeshop/target
+    - ls $CI_PROJECT_DIR/shoeshop/target
     - echo "Deploying the backend"
-    - docker run --name $AppName --restart always -p 8080:8080 -v $CI_PROJECT_DIR/shoeshop/shoeshop/target:/app --network $CICD_Network $registry/openjdk:17-jdk-alpine sh -c 'java -jar /app/shoe-ShopingCart-0.0.1-SNAPSHOT.jar'
+    - docker run --name $AppName --restart always -p 8080:8080 -v $CI_PROJECT_DIR/shoeshop/target:/app --network $CICD_Network $registry/openjdk:17-jdk-alpine sh -c 'java -jar /app/shoe-ShopingCart-0.0.1-SNAPSHOT.jar'
 
     - echo "Deploying the Frontend"
     - docker run --name $FRONTEND_NAME --restart unless-stopped -p $FRONTEND_HTTP_PORT:80 -p $FRONTEND_HTTPS_PORT:443 -v $CI_PROJECT_DIR/nginx/conf/default.conf:/etc/nginx/conf.d/default.conf:ro --network $CICD_Network $registry/nginx
