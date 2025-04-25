@@ -29,8 +29,6 @@ build_job:
   stage: build
   tags:
     - node116
-  variables:
-    GIT_STRATEGY: none 
   script:
     - echo "Building the application"
     - sed -i "s/DB_HOST/$dbName/g" ./shoeshop/src/main/resources/application.properties
@@ -40,7 +38,7 @@ build_job:
     # debug
     - cat ./shoeshop/src/main/resources/application.properties
     - whoami
-    - sleep 10
+    # - sleep 10
     - docker ps -a
     - pwd
     # end 
@@ -62,7 +60,7 @@ deploy_job:
     - cat ./mariadb/init.sql
     - ls -alh ./shoeshop/target
     - pwd
-    - sleep 10
+    #- sleep 10
 
     # end
     - docker rm -f $dbName $AppName $FRONTEND_NAME || true
