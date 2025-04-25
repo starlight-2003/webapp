@@ -3,6 +3,8 @@ stages:
   - build
   - deploy
   - notify
+default:
+  GIT_STRATEGY: none 
 
 variables:
   dbName: "mariadb"
@@ -18,8 +20,6 @@ variables:
   DOMAIN_NAME: "10.6.5.116"
   database: "shoe_shopdb"
 
-default:
-  GIT_STRATEGY: none
 
 setup_job:
   stage: setup
