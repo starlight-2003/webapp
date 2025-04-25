@@ -76,7 +76,7 @@ deploy_job:
     - docker run -d --name $dbName -p 3306:3306 --restart always -e MYSQL_PASSWORD="$dbPass" -e MYSQL_ROOT_PASSWORD="$dbPass" -e MARIADB_ALLOW_EMPTY_ROOT_PASSWORD=1 -v db-data-$AppVersion:/var/lib/mysql -v $CI_PROJECT_DIR/mariadb:/docker-entrypoint-initdb.d --network $CICD_Network $registry/mariadb
 
 
-    - chmod +x /app/*.jar
+    - ls $CI_PROJECT_DIR/shoeshop/shoeshop/target
     - echo "Deploying the backend"
     - docker run --name $AppName --restart always -p 8080:8080 -v $CI_PROJECT_DIR/shoeshop/target:/app --network $CICD_Network --link $dbName $registry/openjdk:17-jdk-alpine  java -jar /app/*.jar
 
