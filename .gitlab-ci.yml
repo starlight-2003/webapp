@@ -43,7 +43,7 @@ build_job:
   tags:
     - node116
   variables:
-    GIT_STRATEGY: fetch 
+    GIT_STRATEGY: none 
   script:
     - echo "Building the application"
     - sed -i "s/DB_HOST/$dbName/g" $CI_PROJECT_DIR/shoeshop/src/main/resources/application.properties
