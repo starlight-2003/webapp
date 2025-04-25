@@ -3,8 +3,8 @@ stages:
   - build
   - deploy
   - notify
-default:
-  GIT_STRATEGY: none 
+
+
 
 variables:
   dbName: "mariadb"
@@ -42,6 +42,8 @@ build_job:
   stage: build
   tags:
     - node116
+  variables:
+    GIT_STRATEGY: none 
   script:
     - echo "Building the application"
     - sed -i "s/DB_HOST/$dbName/g" $CI_PROJECT_DIR/shoeshop/src/main/resources/application.properties
@@ -55,6 +57,8 @@ deploy_job:
   stage: deploy
   tags:
     - node116
+  variables:
+    GIT_STRATEGY: none 
   script:
     - sed -i "s/DB_USER/$dbUser/g" $CI_PROJECT_DIR/mariadb/init.sql
     - sed -i "s/DB_PASS/$dbPass/g" $CI_PROJECT_DIR/mariadb/init.sql
@@ -81,6 +85,8 @@ notify_job:
   stage: notify
   tags:
     - node116
+  variables:
+    GIT_STRATEGY: none 
   script:
     - docker inspect --format='{{.State.Health.Status}}' $dbName
     - docker inspect --format='{{.State.Health.Status}}'  $AppName
