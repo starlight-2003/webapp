@@ -58,7 +58,7 @@ deploy_job:
   tags:
     - node116
   variables:
-    GIT_STRATEGY: none 
+    GIT_STRATEGY: fetch 
   script:
     - sed -i "s/DB_USER/$dbUser/g" $CI_PROJECT_DIR/mariadb/init.sql
     - sed -i "s/DB_PASS/$dbPass/g" $CI_PROJECT_DIR/mariadb/init.sql
