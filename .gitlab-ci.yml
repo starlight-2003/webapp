@@ -42,7 +42,7 @@ build_job:
     - sleep 10
     # end 
     - docker run -d --rm -v $CI_PROJECT_DIR/shoeshop:/app -w /app 10.6.18.16:5000/maven:3.6.1-jdk-13-alpine mvn clean package -DskipTests
-    - ls $CI_PROJECT_DIR/shoeshop/target/
+    - ls -alh $CI_PROJECT_DIR/shoeshop/
 deploy_job:
   stage: deploy
   tags:
