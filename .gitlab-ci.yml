@@ -43,9 +43,8 @@ build_job:
     - pwd
     - ls
     # end 
-    - mkdir shoeshop/target && chmod 755 shoeshop/target
     - ls
-    - docker run --rm -v ./shoeshop:/app -v ./shoeshop/target:/app/target -w /app 10.6.18.16:5000/maven:3.6.1-jdk-13-alpine mvn clean install -DskipTests=true
+    - docker run --rm -v ./shoeshop:/app  -w /app 10.6.18.16:5000/maven:3.6.1-jdk-13-alpine mvn clean install -DskipTests=true
     - ls -alh ./shoeshop/target
 deploy_job:
   stage: deploy
