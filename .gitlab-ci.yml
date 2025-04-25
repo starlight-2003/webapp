@@ -23,7 +23,7 @@ setup_job:
   tags:
     - node116
   script:
-    - echo "checking the images"
+    - echo "checking the network"
     - docker network inspect $CICD_Network > /dev/null 2>&1 || docker network create $CICD_Network
 build_job:
   stage: build
@@ -42,7 +42,8 @@ build_job:
     - whoami
     - sleep 10
     # end 
-    - docker run -d --rm -v $CI_PROJECT_DIR/shoeshop:/app -w /app 10.6.18.16:5000/maven:3.6.1-jdk-13-alpine mvn clean package -DskipTests
+    - docker run -d --rm -v $CI_PROJECT_DIR/shoeshop:/app -v "$HOME/.m2":/root/.m2 -w /app 10.6.18.16:5000/maven:3.6.1-jdk-13-alpine mvn clean package -DskipTests
+    - ls $CI_PROJECT_DIR/shoeshop/
     - ls -alh $CI_PROJECT_DIR/shoeshop/
 deploy_job:
   stage: deploy
