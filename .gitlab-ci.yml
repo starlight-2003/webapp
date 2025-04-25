@@ -41,9 +41,9 @@ build_job:
     - cat $CI_PROJECT_DIR/shoeshop/src/main/resources/application.properties
     - whoami
     - sleep 10
+    - pwd
     # end 
-    - docker run -d --rm -v $CI_PROJECT_DIR/shoeshop:/app -v "$HOME/.m2":/root/.m2 -w /app 10.6.18.16:5000/maven:3.6.1-jdk-13-alpine mvn clean package -DskipTests
-    - ls $CI_PROJECT_DIR/shoeshop/
+    - docker run -d --rm -v $CI_PROJECT_DIR/shoeshop:/app -w /app 10.6.18.16:5000/maven:3.6.1-jdk-13-alpine mvn clean package -DskipTests
     - ls -alh $CI_PROJECT_DIR/shoeshop/
 deploy_job:
   stage: deploy
@@ -58,7 +58,10 @@ deploy_job:
     - sed -i "s/APP/$AppName/g" $CI_PROJECT_DIR/nginx/conf/default.conf
     ## debug
     - cat $CI_PROJECT_DIR/mariadb/init.sql
-    - ls -alh $CI_PROJECT_DIR/shoeshop/
+    - ls -alh $CI_PROJECT_DIR/shoeshop/target
+    - pwd
+    - sleep 10
+
     # end
     - docker rm -f $dbName $AppName $FRONTEND_NAME || true
     - docker volume rm -f db-data-$AppVersion || true
