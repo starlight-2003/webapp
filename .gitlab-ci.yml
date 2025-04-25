@@ -17,7 +17,7 @@ variables:
   registry: "10.6.18.16:5000"
   DOMAIN_NAME: "10.6.5.116"
   database: "shoe_shopdb"
-  GIT_STRATEGY: fetch
+  GIT_STRATEGY: none
 
 setup_job:
   stage: setup
