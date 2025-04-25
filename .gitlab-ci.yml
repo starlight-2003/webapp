@@ -25,8 +25,6 @@ setup_job:
   stage: setup
   tags:
     - node116
-  variables:
-    GIT_STRATEGY: fetch
   script:
     - cd $CI_PROJECT_DIR
     - chmod +x trust_ssl.sh
@@ -58,7 +56,7 @@ deploy_job:
   tags:
     - node116
   variables:
-    GIT_STRATEGY: fetch 
+    GIT_STRATEGY: none 
   script:
     - sed -i "s/DB_USER/$dbUser/g" $CI_PROJECT_DIR/mariadb/init.sql
     - sed -i "s/DB_PASS/$dbPass/g" $CI_PROJECT_DIR/mariadb/init.sql
