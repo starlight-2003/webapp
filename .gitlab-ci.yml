@@ -28,10 +28,10 @@ setup_job:
     - chmod +x trust_ssl.sh
     - ./trust_ssl.sh
     - echo "checking the images"
-    - docker images inspect 10.6.18.16:5000/maven:3.6.1-jdk-13-alpine > /dev/null 2>&1 | docker pull 10.6.18.16:5000/maven:3.6.1-jdk-13-alpine
-    - docker images inspect 10.6.18.16:5000/mariadb:latest > /dev/null 2>&1 | docker pull 10.6.18.16:5000/mariadb:latest
-    - docker images inspect 10.6.18.16:5000/openjdk:17-jdk-alpine > /dev/null 2>&1 | docker pull 10.6.18.16:5000/openjdk:17-jdk-alpine
-    - docker images inspect 10.6.18.16:5000/nginx:latest > /dev/null 2>&1 | docker pull 10.6.18.16:5000/nginx:latest
+    - docker images inspect 10.6.18.16:5000/maven:3.6.1-jdk-13-alpine > /dev/null 2>&1 || docker pull 10.6.18.16:5000/maven:3.6.1-jdk-13-alpine
+    - docker images inspect 10.6.18.16:5000/mariadb:latest > /dev/null 2>&1 || docker pull 10.6.18.16:5000/mariadb:latest
+    - docker images inspect 10.6.18.16:5000/openjdk:17-jdk-alpine > /dev/null 2>&1 || docker pull 10.6.18.16:5000/openjdk:17-jdk-alpine
+    - docker images inspect 10.6.18.16:5000/nginx:latest > /dev/null 2>&1 || docker pull 10.6.18.16:5000/nginx:latest
     - docker network inspect $CICD_Network > /dev/null 2>&1 || docker network create $CICD_Network
     - cd 
 build_job:
