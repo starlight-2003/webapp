@@ -82,9 +82,9 @@ notify_job:
   variables:
     GIT_STRATEGY: none 
   script:
-    - docker inspect --format='{{.State.Health.Status}}' $dbName
-    - docker inspect --format='{{.State.Health.Status}}'  $AppName
-    - docker inspect --format='{{.State.Health.Status}}'  $FRONTEND_NAME
+    - docker inspect --format='{{.State.Status}}' $dbName
+    - docker inspect --format='{{.State.Status}}'  $AppName
+    - docker inspect --format='{{.State.Status}}'  $FRONTEND_NAME
     - echo "Deployment completed. Active version-$AppVersion"
     - echo "Requesting approval to release version-$AppVersion"
 
