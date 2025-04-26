@@ -1,29 +1,26 @@
-script mô tả về quá trình thực hiện ci pipeline trên gitlab
-yêu cầu thực hiện :
-    -> thực hiện từng docker riêng biệt
-    -> biên dịch code bằng maven
-    -> database bằng mariadb
-    -> backend bằng openjdk
-    -> frontend bằng nginx
--> phải có đủ 4 stage là setup for code; build code bằng maven; deploy environment; deployversion
+# script mô tả về quá trình thực hiện ci pipeline trên gitlab
+## yêu cầu thực hiện :
+=> phải có đủ 4 stage là setup for code; build code bằng maven; deploy environment; deployversion
+- thực hiện từng docker riêng biệt
+- biên dịch code bằng maven
+- database bằng mariadb
+- backend bằng openjdk
+- frontend bằng nginx
 
-yêu cầu ở từng Stages:
-setup for code:
--> chuẩn bị môi trường cho các giai đoạn sau
-    -> kiểm tra kéo các images : nếu chưa thì thực hiện kéo, có rồi thì thông báo
-    -> kiểm thử về docker network : chưa có thì tạo
-build code bằng maven:
--> thực hiện biên dịch mã nguồn bằng container maven
-    -> thực hiện chạy container maven để biên dịch code
-    -> xong thì xóa containercontainer
-deploy environment:
--> thực hiện chạy các container gồm database, backend, frontend
-    -> thực hiện thiết lập các file cần thiết ngoài mã nguồn
-    -> thực hiện chạy container
-deploy version:
--> thực hiện kiểm thử health check và thông báo
-    -> tạo hàm kiểm thử và chạy
-    -> thông báo tên và ứng dụng
+
+## yêu cầu ở từng Stages:
+### setup for code: chuẩn bị môi trường cho các giai đoạn sau
+- kiểm tra kéo các images : nếu chưa thì thực hiện kéo, có rồi thì thông báo
+- kiểm thử về docker network : chưa có thì tạo
+### build code bằng maven: thực hiện biên dịch mã nguồn bằng container maven
+- thực hiện chạy container maven để biên dịch code
+- xong thì xóa containercontainer
+### deploy environment: thực hiện chạy các container gồm database, backend, frontend
+- thực hiện thiết lập các file cần thiết ngoài mã nguồn
+- thực hiện chạy container
+### deploy version: thực hiện kiểm thử health check và thông báo
+- tạo hàm kiểm thử và chạy
+- thông báo tên và ứng dụng
 
 # Tiếp theo
 ## điều chỉnh dev

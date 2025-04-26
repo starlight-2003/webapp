@@ -17,11 +17,19 @@ variables:
   DOMAIN_NAME: "10.6.5.116"
   database: "shoe_shopdb"
 
+default:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "dev01" && $CI_USER_LOGIN == "test@hpt.vn"'
+      when: always
+
 
 setup_job:
   stage: setup
   tags:
     - node116
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "dev01"'
+      when: manual
   script:
     - echo "checking the images"
     - docker network inspect $CICD_Network > /dev/null 2>&1 || docker network create $CICD_Network
@@ -30,36 +38,43 @@ build_job:
   stage: build
   tags:
     - node116
+  rules:
+  
+    - if '$CI_COMMIT_BRANCH == "dev01"'
+  when: on_success
   script:
     - echo "Building the application"
-    - sed -i "s/DB_HOST/$dbName/g" ./shoeshop/src/main/resources/application.properties
-    - sed -i "s/DB_USER/$dbUser/g" ./shoeshop/src/main/resources/application.properties
-    - sed -i "s/DB_PASS/$dbPass/g" ./shoeshop/src/main/resources/application.properties
-    - sed -i "s/shoeshop/$database/g" ./shoeshop/src/main/resources/application.properties
+    - sed -i "s/DB_HOST/$dbName/g" $CI_PROJECT_DIR/shoeshop/src/main/resources/application.properties
+    - sed -i "s/DB_USER/$dbUser/g" $CI_PROJECT_DIR/shoeshop/src/main/resources/application.properties
+    - sed -i "s/DB_PASS/$dbPass/g" $CI_PROJECT_DIR/shoeshop/src/main/resources/application.properties
+    - sed -i "s/shoeshop/$database/g" $CI_PROJECT_DIR/shoeshop/src/main/resources/application.properties
     # debug
-    - cat ./shoeshop/src/main/resources/application.properties
+    # - cat ./shoeshop/src/main/resources/application.properties
     # end 
 
     - docker run --rm -v ./shoeshop:/app  -w /app 10.6.18.16:5000/maven:3.6.1-jdk-13-alpine mvn clean install -DskipTests=true
-    - ls $CI_PROJECT_DIR/shoeshop/target
-    - ls -alh ./shoeshop/target
+    # - ls $CI_PROJECT_DIR/shoeshop/target
+    # - ls -alh ./shoeshop/target
 deploy_job:
   stage: deploy
   tags:
     - node116
   variables:
-    GIT_STRATEGY: none 
+    GIT_STRATEGY: none
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "dev01"'
+      when: manual
   script:
     - sed -i "s/DB_USER/$dbUser/g" ./mariadb/init.sql
     - sed -i "s/DB_PASS/$dbPass/g" ./mariadb/init.sql
     - sed -i "s/DOMAIN/$DOMAIN_NAME/g" ./nginx/conf/default.conf
     - sed -i "s/APP/$AppName/g" ./nginx/conf/default.conf
     ## debug
-    - cat ./mariadb/init.sql
-    - ls -alh ./shoeshop/target
+    #- cat ./mariadb/init.sql
+    #- ls -alh ./shoeshop/target
     # end
-    - docker rm -f $dbName $AppName $FRONTEND_NAME || true
-    - docker volume rm -f db-data-$AppVersion || true
+    # - docker rm -f $dbName $AppName $FRONTEND_NAME || true
+    # - docker volume rm -f db-data-$AppVersion || true
 
 
     - echo "Deploying the Database"
@@ -73,14 +88,14 @@ deploy_job:
     - echo "Deploying the Frontend"
     - docker run -d --name $FRONTEND_NAME --restart unless-stopped -p $FRONTEND_HTTP_PORT:80 -p $FRONTEND_HTTPS_PORT:443 -v ./nginx/conf/default.conf:/etc/nginx/conf.d/default.conf:ro --network $CICD_Network $registry/nginx
 
-    - docker ps
+    # - docker ps
 
 notify_job:
   stage: notify
   tags:
     - node116
   variables:
-    GIT_STRATEGY: none 
+    GIT_STRATEGY: none
   script:
     - docker inspect --format='{{.State.Status}}' $dbName
     - docker inspect --format='{{.State.Status}}'  $AppName
