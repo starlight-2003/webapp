@@ -24,3 +24,19 @@ deploy version:
 -> thực hiện kiểm thử health check và thông báo
     -> tạo hàm kiểm thử và chạy
     -> thông báo tên và ứng dụng
+
+# Tiếp theo
+## điều chỉnh dev
+ - Phân quyền chạy pipeline => Điều kiện chạy pipeline
+ - Logic lại pipeline => Mutil Version 
+ - Biến => điều chỉnh biến, format chuẩn, kiểm tra lại => Những biến nào set cứng, biến nào dynamic. biến nào dùng biến nào loại bỏ được. Ẩn biến khỏi Dev.
+ - Chạy nhiều version kiểm tra thử.
+## Pipeline staging
+=> Đọc hiểu quy trình
+ - Xác định logic staging => Có những gì, nên làm những gì, thứ tự những gì ? Các stage tương tích với nhau.
+ - Lựa chọn chiến lược: chiến lược cho từng stage.
+ - Lựa chọn tool, cấu trúc pipeline => Tool gì làm gì ? tại sao chọn tool đó, tại sao dùng tool đó trong pipeline. Cấu trúc, triển khai những gì, cái gì auto chạy cái gì manual, cái gì đủ điều kiện mới chạy, .....
+ - Xây dựng pipeline.
+ - Chạy thử với nhiều vervion.
+=> Báo cáo tự động => Match quy trình
+### Thử blue green, anary trên staging
