@@ -24,9 +24,11 @@
 
 # Tiếp theo
 ## điều chỉnh dev
- - Phân quyền chạy pipeline => Điều kiện chạy pipeline
- - Logic lại pipeline => Mutil Version 
- - Biến => điều chỉnh biến, format chuẩn, kiểm tra lại => Những biến nào set cứng, biến nào dynamic. biến nào dùng biến nào loại bỏ được. Ẩn biến khỏi Dev.
+ - Waterpoint Agile DevOps. 
+ - Quy trình của dự án roles của dự án khác với roles của Gitlab.
+ - Phân quyền chạy pipeline => Điều kiện chạy pipeline => User có quyền Maintain push lên + tag => chạy không thì thôi => Dev.
+ - Logic lại pipeline => Mutil Version. 
+ - Biến => điều chỉnh biến, format chuẩn, kiểm tra lại => Những biến nào set cứng, biến nào dynamic. biến nào dùng biến nào loại bỏ được. Ẩn Variables khỏi Dev.
  - Chạy nhiều version kiểm tra thử.
 ## Pipeline staging
 => Đọc hiểu quy trình
