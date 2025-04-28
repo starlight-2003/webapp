@@ -13,11 +13,10 @@ variables:
 
 workflow:
   rules:
-    - if: '$CI_PIPELINE_SOURCE == "web" && $GITLAB_USER_ROLE == "Developer" && $CI_COMMIT_BRANCH == "dev01"'
-      when: always
-    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "dev01" && $GITLAB_USER_ROLE == "Maintainer"'
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "dev01" && $CI_USER_LOGIN == "test@hpt.vn"'
       when: always
     - when: never
+
 setup_job:
   stage: setup
   tags:
