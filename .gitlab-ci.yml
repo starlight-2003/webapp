@@ -23,7 +23,7 @@ setup_job:
   tags:
     - node116
   script:
-    - echo "$CI_USER_LOGIN"
+    - echo "$CI_USER_LOGIN, $CI_PIPELINE_SOURCE, $CI_COMMIT_BRANCH, $CI_COMMIT_TAG, $CI_COMMIT_SHA"
     - echo "checking the images"
     - docker network inspect $CICD_Network > /dev/null 2>&1 || docker network create $CICD_Network
 build_job:
