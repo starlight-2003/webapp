@@ -20,10 +20,6 @@ workflow:
     - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "dev01" && $GITLAB_USER_ROLE == "Maintainer"'
       when: always
     - when: never
-  inputs:
-    AppVersion:
-      description: "Enter the version to be deployed"
-      required: true
 
 setup_job:
   stage: setup
@@ -32,6 +28,7 @@ setup_job:
   script:
     - echo "checking the images"
     - docker network inspect $CICD_Network > /dev/null 2>&1 || docker network create $CICD_Network
+    
 build_job:
   stage: build
   tags:
