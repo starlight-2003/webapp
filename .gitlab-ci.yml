@@ -94,9 +94,9 @@ notify_job:
   
   script:
     - echo "Requesting approval to release version-$AppVersion?"
-    - docker inspect --format='{{.State.Status}}' $DB_CONTAINER_NAME-$AppVersion
-    - docker inspect --format='{{.State.Status}}' $DB_BACKEND_NAME-$AppVersion
-    - docker inspect --format='{{.State.Status}}' $DB_FRONTEND_NAME-$AppVersion
+    - docker inspect --format='{{.State.Status}}' $DB_NAME
+    - docker inspect --format='{{.State.Status}}' $BACKEND_NAME
+    - docker inspect --format='{{.State.Status}}' $FRONTEND_NAME
     - echo "Deployment completed. Active version-$AppVersion"
   when: manual
   allow_failure: true
