@@ -27,7 +27,7 @@ before_script:
     export BE_PORT=$((8080 + AppVersion))
     export FE_HTTP_PORT=$((80 + AppVersion))
     export FE_HTTPS_PORT=$((443 + AppVersion))
-    
+    echo "DB_PORT=$DB_PORT, BE_PORT=$BE_PORT, FE_HTTP_PORT=$FE_HTTP_PORT, FE_HTTPS_PORT=$FE_HTTPS_PORT"
 setup_job:
   stage: setup
   tags:
@@ -35,7 +35,6 @@ setup_job:
   script:
     - echo "checking the images"
     - docker network inspect $CICD_Network > /dev/null 2>&1 || docker network create $CICD_Network
-    - echo "DB_PORT=$DB_PORT, BE_PORT=$BE_PORT, FE_HTTP_PORT=$FE_HTTP_PORT, FE_HTTPS_PORT=$FE_HTTPS_PORT"
 build_job:
   stage: build
   tags:
@@ -66,7 +65,8 @@ deploy_job:
     - sed -i "s/DOMAIN/$BACKEND_NAME/g" $CI_PROJECT_DIR/nginx/conf/default.conf
     - sed -i "s/APP/$BACKEND_NAME/g" $CI_PROJECT_DIR/nginx/conf/default.conf
     ## debug
-    - cat $CI_PROJECT_DIR/mariadb/init.sql
+    #- cat $CI_PROJECT_DIR/mariadb/init.sql
+    - echo "DB_PORT=$DB_PORT, BE_PORT=$BE_PORT, FE_HTTP_PORT=$FE_HTTP_PORT, FE_HTTPS_PORT=$FE_HTTPS_PORT"
     #- ls -alh ./shoeshop/target
     # end
     - docker rm -f $DB_NAME $BACKEND_NAME $FRONTEND_NAME || true
