@@ -21,10 +21,11 @@ workflow:
 
 
 before_script:
-  - export DB_PORT=$((3306 + ${APP_VERSION//\"/}))
-  - export BE_PORT=$((8080 + ${APP_VERSION//\"/}))
-  - export FE_HTTP_PORT=$((80 + ${APP_VERSION//\"/}))
-  - export FE_HTTPS_PORT=$((443 + ${APP_VERSION//\"/}))
+  - VERSION_NUM=$(echo "$APP_VERSION" | tr -d '"')
+  - export DB_PORT=$((3306 + VERSION_NUM))
+  - export BE_PORT=$((8080 + VERSION_NUM))
+  - export FE_HTTP_PORT=$((80 + VERSION_NUM))
+  - export FE_HTTPS_PORT=$((443 + VERSION_NUM))
 setup_job:
   stage: setup
   tags:
