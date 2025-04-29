@@ -22,11 +22,10 @@ workflow:
 
 before_script:
   - echo "AppVersion:$AppVersion"
-  - APP_VERSION_NUM=$(echo "$AppVersion" | tr -d '"')
-  - DB_PORT=$((3306 + APP_VERSION_NUM))
-  - BE_PORT=$((8080 + APP_VERSION_NUM))
-  - FE_HTTP_PORT=$((80 + APP_VERSION_NUM))
-  - FE_HTTPS_PORT=$((443 + APP_VERSION_NUM))
+  - DB_PORT=3306 + $AppVersion
+  - BE_PORT=8080 + $AppVersion
+  - FE_HTTP_PORT=80 + $AppVersion
+  - FE_HTTPS_PORT=443 + $AppVersion
 setup_job:
   stage: setup
   tags:
