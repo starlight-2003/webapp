@@ -8,7 +8,7 @@ variables:
   BACKEND_CONTAINER: "shoeshop"
   FRONTEND_CONTAINER: "nginx"
   CICD_Network: "cicd-network"
-  AppVersion: "1"
+  AppVersion: 1
   DB_NAME: "$DB_CONTAINER-$AppVersion"
   BACKEND_NAME: "$BACKEND_CONTAINER-$AppVersion"
   FRONTEND_NAME: "$FRONTEND_CONTAINER-$AppVersion"
