@@ -70,7 +70,7 @@ deploy_job:
     - sed -i "s/PORT/$BE_PORT/g" $CI_PROJECT_DIR/nginx/conf/default.conf
     ## debug
     #- cat $CI_PROJECT_DIR/mariadb/init.sql
-    - echo "DB_PORT=$DB_PORT, BE_PORT=$BE_PORT, FE_HTTP_PORT=$FE_HTTP_PORT, FE_HTTPS_PORT=$FE_HTTPS_PORT"
+    #- echo "DB_PORT=$DB_PORT, BE_PORT=$BE_PORT, FE_HTTP_PORT=$FE_HTTP_PORT, FE_HTTPS_PORT=$FE_HTTPS_PORT"
     #- ls -alh ./shoeshop/target
     # end
     - docker rm -f $DB_NAME $BACKEND_NAME $FRONTEND_NAME || true
@@ -88,7 +88,7 @@ deploy_job:
   rules:
     - if: '$CI_COMMIT_BRANCH == "dev01"'
   when: manual
-  manual_confirmation: "bạn có muốn triển khai bản thử nghiệm $AppVersion không?"
+  manual_confirmation: "bạn có muốn triển khai bản thử nghiệm version-$AppVersion không?"
   
 notify_job:
   stage: notify
