@@ -14,8 +14,15 @@
  - mô phỏng môi trường production. nhằm kiểm tra và đánh giá ứng dụng
 > đảm bảo các tính năng mới, bản sửa lỗi hoặc cập nhật không gây lỗi khi đưa lên production
 
+- có mã nguồn đảm bảo triển khai ứng dụng, images cho việc biên dịch mã, triển khai database, frontend, backend
+  1. kiểm tra mã nguồn, images cần thiết trong triển khai
+  2. thực hiện cài đặt, cấu hình môi trường
+  3. đóng gói ứng dụng và đẩy image lên máy chủ, chạy thử iamges ứng dụng
+  4. thực hiện kịch bản kiểm thử, và chờ kiểm thử thủ công
+  5. thông báo phiên bản
+
 ## phương án triển khai pipeline
- - đóng gói ứng dụng thành docker image để mô chính xác môi trường production
+ - đóng gói ứng dụng thành docker image để mô phỏng chính xác môi trường production
  - đóng gói toàn bộ mã nguồn, thư viện và cấu hình  thành docker image. sau đó triển khai dưới dạng docker container
  > phản ánh đúng trạng thái của Production, giúp phát hiện lỗi tiềm ẩn, hỗ trợ kiểm thử tích hợp và hiệu năng
 
@@ -25,40 +32,48 @@
 - lỗ hỏng bảo mật (vuln) trong các dependency
 - cấu hình sai có thể gây rủi ro
 - dữ liệu nhạy cảm như API Key, mật khẩu
-  
+
 => đảm bảo rằng mã nguồn không xuất hiện các lỗ hổng, rủi ro bảo mật
+> thực hiện tự động
 
 **2. Sercurity Detection - Scan Base Images-Dockerfiles:**
 - thực hiện quét bảo mật với các docker images trong listimages.txt
 
 => đảm bảo các images được dùng để triển khai ứng dụng không bị lợi dụng bởi kẻ tấn công
+> thực hiện tự động
 
 **3. Build Environment:** tái tạo môi trường chuẩn cho dự án
 - cài đầy đủ các package
 - tải đầy đủ các images lên server
 
 => đảm bảo việc deploy lên server mới hay cũ thì dự án đều có đầy đủ những package, images cần thiết để deploy ứng dụng
+> thực hiện thủ công
 
 **4. Build Images-Push Images to Registry:**
 - tiến hành đóng gói ứng dụng thành docker images để triển khai môi trường khác nhau
 - sau khi build, tạo các file bảo mật như SBOM,... để kiểm tra lại khi triển khai lên môi trường mới
 
 => sau khi hoàn tất các bước chuẩn bị ta sẽ push image lên registry để lưu trữ image và tiến hành triển khai
+> thực hiện tự động tạo images, còn việc đẩy image cần tương tác thủ công. đảm bảo image đã được tạo hoàn tất
 
 **5. Deploy Environment:**
 - thực hiện triển khai lên môi trường staging dựa vào docker images đã tạo ra trước đó
+> tương tác thủ công, xác nhận xem có xóa các docker cũ hay không
 
 **6. DAST - Auto performance test:**
 - tạo các bài kiểm tra về sức chịu tải cho ứng dụng
 
 => có được thông tin dành cho mức chịu tải cho ứng dụng ở môi trường production
+> thực hiện tương tác thủ công, đảm bảo tình trạng của docker container thì mới chạy
 
 **7. UAT - Manual Testing:**
 - dừng pipeline và thông báo hoàn tất triển khai dành cho kiểm thử thủ công đến nhóm Quality Control
 
-=> nhóm QC sẽ tiến hành kiểm tra thủ công và approved thủ công để pipeline tiếp tục
+=> nhóm QC sẽ tiến hành kiểm tra thủ công và xác nhận để pipeline tiếp tục
+> thực hiện tương tác thủ công
 
 **8. Release Version:**
 - thực hiện thông báo Version đã sẳn sàng để Merge to main cho version hiện tại với sự can thiệp từ người dùng
 
 => nhằm triển khai lên môi trường production
+> thực hiện tự động
