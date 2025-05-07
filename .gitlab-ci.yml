@@ -63,8 +63,8 @@ deploy_job:
     - sed -i "s/DB_USER/$dbUser/g" $CI_PROJECT_DIR/mariadb/init.sql
     - sed -i "s/DB_PASS/$dbPass/g" $CI_PROJECT_DIR/mariadb/init.sql
     - sed -i "s/DB_NAME/$Database_Name/g" $CI_PROJECT_DIR/mariadb/init.sql
-    - sed -i "s/DOMAIN/$BACKEND_NAME.com/g" $CI_PROJECT_DIR/nginx/conf/default.conf
-    - sed -i "s/APP/10.6.5.116/g" $CI_PROJECT_DIR/nginx/conf/default.conf
+    - sed -i "s/DOMAIN/10.6.5.116/g" $CI_PROJECT_DIR/nginx/conf/default.conf
+    - sed -i "s/APP/$BACKEND_NAME/g" $CI_PROJECT_DIR/nginx/conf/default.conf
     - sed -i "s/PORT/$BE_PORT/g" $CI_PROJECT_DIR/nginx/conf/default.conf
     ## debug
     - cat $CI_PROJECT_DIR/mariadb/init.sql
