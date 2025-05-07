@@ -102,5 +102,3 @@ notify_job:
     - echo "Deployment completed. Active version-$AppVersion"
   when: manual
   allow_failure: true
-  needs:
-    - deploy_job
