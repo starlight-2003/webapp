@@ -86,8 +86,8 @@ deploy_job:
     # - docker ps
   rules:
     - if: '$CI_COMMIT_BRANCH == "dev01"'
-  # when: manual
-  # manual_confirmation: "bạn có muốn triển khai bản thử nghiệm:${AppVersion} không?"
+  when: manual
+  manual_confirmation: "bạn có muốn triển khai phiên bản: '$AppVersion' không?"
   
 notify_job:
   stage: notify
