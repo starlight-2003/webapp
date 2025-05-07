@@ -47,8 +47,7 @@ build_job:
     - sed -i "s/DB_PASS/$dbPass/g" $CI_PROJECT_DIR/shoeshop/src/main/resources/application.properties
     - sed -i "s/shoeshop/$Database_Name/g" $CI_PROJECT_DIR/shoeshop/src/main/resources/application.properties
     # debug
-    - cat $CI_PROJECT_DIR/shoeshop/src/main/resources/application.properties
-    - echo "DB_PORT:$DB_PORT \n BE_PORT:$BE_PORT \n FE_HTTP_PORT:$FE_HTTP_PORT \n FE_HTTPS_PORT:$FE_HTTPS_PORT"
+    #- cat $CI_PROJECT_DIR/shoeshop/src/main/resources/application.properties
     # end 
     - docker run --rm -v ./shoeshop:/app  -w /app $registry/maven:3.6.1-jdk-13-alpine mvn clean install -DskipTests=true
     #- ls $CI_PROJECT_DIR/shoeshop/target
