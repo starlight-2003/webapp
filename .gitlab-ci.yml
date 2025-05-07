@@ -60,7 +60,6 @@ deploy_job:
     - node116
   variables:
     GIT_STRATEGY: none
-    Appversion: $CI_JOB_TOKEN
   script:
     - sed -i "s/DB_USER/$dbUser/g" $CI_PROJECT_DIR/mariadb/init.sql
     - sed -i "s/DB_PASS/$dbPass/g" $CI_PROJECT_DIR/mariadb/init.sql
@@ -88,7 +87,7 @@ deploy_job:
   rules:
     - if: '$CI_COMMIT_BRANCH == "dev01"'
   when: manual
-  manual_confirmation: "bạn có muốn triển khai bản thử nghiệm version-$AppVersion không?"
+  manual_confirmation: "bạn có muốn triển khai bản thử nghiệm:${AppVersion} không?"
   
 notify_job:
   stage: notify
