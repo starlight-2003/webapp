@@ -1,41 +1,64 @@
-# script mô tả về quá trình thực hiện ci pipeline trên gitlab
-## yêu cầu thực hiện :
-=> phải có đủ 4 stage là setup for code; build code bằng maven; deploy environment; deployversion
-- thực hiện từng docker riêng biệt
-- biên dịch code bằng maven
-- database bằng mariadb
-- backend bằng openjdk
-- frontend bằng nginx
-
-
-## yêu cầu ở từng Stages:
-### setup for code: chuẩn bị môi trường cho các giai đoạn sau
-- kiểm tra kéo các images : nếu chưa thì thực hiện kéo, có rồi thì thông báo
-- kiểm thử về docker network : chưa có thì tạo
-### build code bằng maven: thực hiện biên dịch mã nguồn bằng container maven
-- thực hiện chạy container maven để biên dịch code
-- xong thì xóa containercontainer
-### deploy environment: thực hiện chạy các container gồm database, backend, frontend
-- thực hiện thiết lập các file cần thiết ngoài mã nguồn
-- thực hiện chạy container
-### deploy version: thực hiện kiểm thử health check và thông báo
-- tạo hàm kiểm thử và chạy
-- thông báo tên và ứng dụng
-
-# Tiếp theo
-## điều chỉnh dev
- - Waterpoint Agile DevOps. 
- - Quy trình của dự án roles của dự án khác với roles của Gitlab.
- - Phân quyền chạy pipeline => Điều kiện chạy pipeline => User có quyền Maintain push lên + tag => chạy không thì thôi => Dev.
- - Logic lại pipeline => Mutil Version. 
- - Biến => điều chỉnh biến, format chuẩn, kiểm tra lại => Những biến nào set cứng, biến nào dynamic. biến nào dùng biến nào loại bỏ được. Ẩn Variables khỏi Dev.
- - Chạy nhiều version kiểm tra thử.
-## Pipeline staging
+# Pipeline staging
 => Đọc hiểu quy trình
  - Xác định logic staging => Có những gì, nên làm những gì, thứ tự những gì ? Các stage tương tích với nhau.
  - Lựa chọn chiến lược: chiến lược cho từng stage.
  - Lựa chọn tool, cấu trúc pipeline => Tool gì làm gì ? tại sao chọn tool đó, tại sao dùng tool đó trong pipeline. Cấu trúc, triển khai những gì, cái gì auto chạy cái gì manual, cái gì đủ điều kiện mới chạy, .....
  - Xây dựng pipeline.
  - Chạy thử với nhiều vervion.
-=> Báo cáo tự động => Match quy trình
+> Báo cáo tự động => Match quy trình
 ### Thử blue green, anary trên staging
+
+# tổng hợp thông tin yêu cầu ở giai đoạn staging:
+ - cấu hình phần cứng, phần mềm, dữ liệu (sao chép từ production đã được ẩn danh)
+ - kiểm tra hiệu năng, bảo mật và tích hợp
+ - mô phỏng môi trường production. nhằm kiểm tra và đánh giá ứng dụng
+> đảm bảo các tính năng mới, bản sửa lỗi hoặc cập nhật không gây lỗi khi đưa lên production
+
+## phương án triển khai pipeline
+ - đóng gói ứng dụng thành docker image để mô chính xác môi trường production
+ - đóng gói toàn bộ mã nguồn, thư viện và cấu hình  thành docker image. sau đó triển khai dưới dạng docker container
+ > phản ánh đúng trạng thái của Production, giúp phát hiện lỗi tiềm ẩn, hỗ trợ kiểm thử tích hợp và hiệu năng
+
+## chiến lược triển khai: thực thi tự động khi code được merge và tag thành công
+### ***các Stages trong pipeline***
+**1. Sercurity Detection Source code:** quét Source code để tìm các lỗ hổng có nguy cơ bảo mật thường thấy
+- lỗ hỏng bảo mật (vuln) trong các dependency
+- cấu hình sai có thể gây rủi ro
+- dữ liệu nhạy cảm như API Key, mật khẩu
+  
+=> đảm bảo rằng mã nguồn không xuất hiện các lỗ hổng, rủi ro bảo mật
+
+**2. Sercurity Detection - Scan Base Images-Dockerfiles:**
+- thực hiện quét bảo mật với các docker images trong listimages.txt
+
+=> đảm bảo các images được dùng để triển khai ứng dụng không bị lợi dụng bởi kẻ tấn công
+
+**3. Build Environment:** tái tạo môi trường chuẩn cho dự án
+- cài đầy đủ các package
+- tải đầy đủ các images lên server
+
+=> đảm bảo việc deploy lên server mới hay cũ thì dự án đều có đầy đủ những package, images cần thiết để deploy ứng dụng
+
+**4. Build Images-Push Images to Registry:**
+- tiến hành đóng gói ứng dụng thành docker images để triển khai môi trường khác nhau
+- sau khi build, tạo các file bảo mật như SBOM,... để kiểm tra lại khi triển khai lên môi trường mới
+
+=> sau khi hoàn tất các bước chuẩn bị ta sẽ push image lên registry để lưu trữ image và tiến hành triển khai
+
+**5. Deploy Environment:**
+- thực hiện triển khai lên môi trường staging dựa vào docker images đã tạo ra trước đó
+
+**6. DAST - Auto performance test:**
+- tạo các bài kiểm tra về sức chịu tải cho ứng dụng
+
+=> có được thông tin dành cho mức chịu tải cho ứng dụng ở môi trường production
+
+**7. UAT - Manual Testing:**
+- dừng pipeline và thông báo hoàn tất triển khai dành cho kiểm thử thủ công đến nhóm Quality Control
+
+=> nhóm QC sẽ tiến hành kiểm tra thủ công và approved thủ công để pipeline tiếp tục
+
+**8. Release Version:**
+- thực hiện thông báo Version đã sẳn sàng để Merge to main cho version hiện tại với sự can thiệp từ người dùng
+
+=> nhằm triển khai lên môi trường production
