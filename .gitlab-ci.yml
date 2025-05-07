@@ -28,6 +28,7 @@ before_script:
     export FE_HTTP_PORT=$((80 + AppVersion))
     export FE_HTTPS_PORT=$((443 + AppVersion))
     echo "DB_PORT=$DB_PORT, BE_PORT=$BE_PORT, FE_HTTP_PORT=$FE_HTTP_PORT, FE_HTTPS_PORT=$FE_HTTPS_PORT"
+
 setup_job:
   stage: setup
   tags:
@@ -52,6 +53,7 @@ build_job:
     - docker run --rm -v ./shoeshop:/app  -w /app $registry/maven:3.6.1-jdk-13-alpine mvn clean install -DskipTests=true
     #- ls $CI_PROJECT_DIR/shoeshop/target
     #- ls -alh ./shoeshop/target
+
 deploy_job:
   stage: deploy
   tags:
@@ -85,7 +87,6 @@ deploy_job:
   rules:
     - if: '$CI_COMMIT_BRANCH == "dev01" && $CI_COMMIT_MESSAGE =~ /checking/i'
       when: manual
-  timeout: 1m
   
 notify_job:
   stage: notify
