@@ -85,8 +85,9 @@ deploy_job:
     - docker run -d --name $FRONTEND_NAME --restart unless-stopped -p $FE_HTTP_PORT:$FE_HTTP_PORT -p $FE_HTTPS_PORT:$FE_HTTPS_PORT -v ./nginx/conf/default.conf:/etc/nginx/conf.d/default.conf:ro --network $CICD_Network $registry/nginx
     # - docker ps
   rules:
-    - if: '$CI_COMMIT_BRANCH == "dev01" && $CI_COMMIT_MESSAGE =~ /checking/i'
+    - if: '$CI_COMMIT_BRANCH == "dev01"'
       when: manual
+      manual_confirmation: 'bạn có muốn triển khai bản thử nghiệm $AppVersion không?'
   
 notify_job:
   stage: notify
