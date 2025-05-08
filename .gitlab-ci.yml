@@ -36,6 +36,8 @@ setup_job:
   script:
     - echo "checking the images"
     - docker network inspect $CICD_Network > /dev/null 2>&1 || docker network create $CICD_Network
+    - chmod +x trust_ssl.sh
+    - ./trust_ssl.sh
 build_job:
   stage: build
   tags:
