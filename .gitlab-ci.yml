@@ -1,86 +1,53 @@
 stages:
+  - scancode
+  - scanimage
   - setup
   - build
   - deploy
+  - dast
+  - uat
   - notify
 variables:
-  DB_CONTAINER_NAME: "mariadb"
-  BACKEND_CONTAINER_NAME: "shoeshop"
-  FRONTEND_CONTAINER_NAME: "nginx"
-  CICD_Network: "cicd-network"
-  FRONTEND_HTTP_PORT: "80"
-  FRONTEND_HTTPS_PORT: "443"
-
+  list: môi trường docker, dependency, image trivy, dockerfile, run docker container, 
 workflow:
   rules:
-    - if: '$CI_PIPELINE_SOURCE == "web" && $GITLAB_USER_ROLE == "Developer" && $CI_COMMIT_BRANCH == "dev01"'
-      when: always
-    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "dev01" && $GITLAB_USER_ROLE == "Maintainer"'
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "staging" && $GITLAB_USER_ROLE == "Maintainer"'
       when: always
     - when: never
-setup_job:
+before_script:
+
+Sercurity Detection Source code:
+  stage: scancode
+  tags:
+    - node116
+Sercurity Detection:
+  stage: scanimage
+  tags:
+    - node116
+Build Environment:
   stage: setup
   tags:
     - node116
-  script:
-    - echo "checking the images"
-    - docker network inspect $CICD_Network > /dev/null 2>&1 || docker network create $CICD_Network
-build_job:
+Build Images-Push Images:
   stage: build
   tags:
     - node116
-  script:
-    - echo "Building the application"
-    - sed -i "s/DB_HOST/$DB_CONTAINER_NAME/g" $CI_PROJECT_DIR/shoeshop/src/main/resources/application.properties
-    - sed -i "s/DB_USER/$dbUser/g" $CI_PROJECT_DIR/shoeshop/src/main/resources/application.properties
-    - sed -i "s/DB_PASS/$dbPass/g" $CI_PROJECT_DIR/shoeshop/src/main/resources/application.properties
-    - sed -i "s/shoeshop/$Database_Name/g" $CI_PROJECT_DIR/shoeshop/src/main/resources/application.properties
-    # debug
-    - cat $CI_PROJECT_DIR/shoeshop/src/main/resources/application.properties
-    # end 
-    - docker run --rm -v ./shoeshop:/app  -w /app 10.6.18.16:5000/maven:3.6.1-jdk-13-alpine mvn clean install -DskipTests=true
-    - ls $CI_PROJECT_DIR/shoeshop/target
-    #- ls -alh ./shoeshop/target
-deploy_job:
+Deploy Environment:
   stage: deploy
   tags:
     - node116
-  variables:
-    GIT_STRATEGY: none
-  script:
-    - sed -i "s/DB_USER/$dbUser/g" ./mariadb/init.sql
-    - sed -i "s/DB_PASS/$dbPass/g" ./mariadb/init.sql
-    - sed -i "s/DB_NAME/$Database_Name/g" ./mariadb/init.sql
-    - sed -i "s/DOMAIN/$DB_BACKEND_NAME/g" ./nginx/conf/default.conf
-    - sed -i "s/APP/$DB_BACKEND_NAME/g" ./nginx/conf/default.conf
-    ## debug
-    - cat $CI_PROJECT_DIR/mariadb/init.sql
-    #- ls -alh ./shoeshop/target
-    # end
-    # - docker rm -f $dbName $AppName $FRONTEND_NAME || true
-    # - docker volume rm -f db-data-$AppVersion || true
+DAST - Auto performance testing:
+  stage: dast
+  tags:
+    - node116
+UAT - Manual Testing:
+  stage: uat
+  tags:
+    - node116
 
-    - echo "Deploying the Database"
-    - docker run -d --name $DB_CONTAINER_NAME-$AppVersion -p 3306:3306 --restart always -e MYSQL_PASSWORD="$dbPass" -e MYSQL_ROOT_PASSWORD="$dbPass" -e MARIADB_ALLOW_EMPTY_ROOT_PASSWORD=1 -v db-data-$AppVersion:/var/lib/mysql -v ./mariadb:/docker-entrypoint-initdb.d --network $CICD_Network $registry/mariadb
-    
-    - echo "Deploying the backend"
-    - docker run -d --name $BACKEND_CONTAINER_NAME-$AppVersion --restart always -p 8080:8080 -v ./shoeshop/target:/app/target --network $CICD_Network $registry/openjdk:17-jdk-alpine sh -c 'java -jar /app/target/shoe-ShopingCart-0.0.1-SNAPSHOT.jar'
-
-    - echo "Deploying the Frontend"
-    - docker run -d --name $FRONTEND_CONTaiNER_NAME-$AppVersion --restart unless-stopped -p $FRONTEND_HTTP_PORT:80 -p $FRONTEND_HTTPS_PORT:443 -v ./nginx/conf/default.conf:/etc/nginx/conf.d/default.conf:ro --network $CICD_Network $registry/nginx
-    # - docker ps
-notify_job:
+Release Version:
   stage: notify
   tags:
     - node116
-  variables:
-    GIT_STRATEGY: none
-  
   script:
-    - echo "Requesting approval to release version-$AppVersion?"
-    - docker inspect --format='{{.State.Status}}' $DB_CONTAINER_NAME-$AppVersion
-    - docker inspect --format='{{.State.Status}}' $DB_BACKEND_NAME-$AppVersion
-    - docker inspect --format='{{.State.Status}}' $DB_FRONTEND_NAME-$AppVersion
-    - echo "Deployment completed. Active version-$AppVersion"
-  when: manual
-  allow_failure: false
+    - echo "Release Version"

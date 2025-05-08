@@ -14,10 +14,10 @@
  - mô phỏng môi trường production. nhằm kiểm tra và đánh giá ứng dụng
 > đảm bảo các tính năng mới, bản sửa lỗi hoặc cập nhật không gây lỗi khi đưa lên production
 
-- có mã nguồn đảm bảo triển khai ứng dụng, images cho việc biên dịch mã, triển khai database, frontend, backend
+- có mã nguồn đảm bảo triển khai ứng dụng, images cho việc biên dịch mã, triển khai database, frontend, backend:
   1. kiểm tra mã nguồn, images cần thiết trong triển khai
   2. thực hiện cài đặt, cấu hình môi trường
-  3. đóng gói ứng dụng và đẩy image lên máy chủ, chạy thử iamges ứng dụng
+  3. đóng gói ứng dụng và đẩy image lên máy chủ, chạy thử image ứng dụng
   4. thực hiện kịch bản kiểm thử, và chờ kiểm thử thủ công
   5. thông báo phiên bản
 
