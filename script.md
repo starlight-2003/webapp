@@ -8,18 +8,24 @@
 > Báo cáo tự động => Match quy trình
 ### Thử blue green, anary trên staging
 
-# tổng hợp thông tin yêu cầu ở giai đoạn staging:
+## tổng hợp yêu cầu ở giai đoạn staging:
  - cấu hình phần cứng, phần mềm, dữ liệu (sao chép từ production đã được ẩn danh)
  - kiểm tra hiệu năng, bảo mật và tích hợp
  - mô phỏng môi trường production. nhằm kiểm tra và đánh giá ứng dụng
 > đảm bảo các tính năng mới, bản sửa lỗi hoặc cập nhật không gây lỗi khi đưa lên production
 
-- có mã nguồn đảm bảo triển khai ứng dụng, images cho việc biên dịch mã, triển khai database, frontend, backend:
-  1. kiểm tra mã nguồn, images cần thiết trong triển khai
-  2. thực hiện cài đặt, cấu hình môi trường
-  3. đóng gói ứng dụng và đẩy image lên máy chủ, chạy thử image ứng dụng
-  4. thực hiện kịch bản kiểm thử, và chờ kiểm thử thủ công
-  5. thông báo phiên bản
+# các thông tin có sẵn
+- có thông tin:
+  - file jar biên dịch ứng dụng
+  - images triển khai ứng dụng ở giai đoạn trước
+  - triển khai cố định database và frontend
+- cần thực hiện:
+  1. thực hiện cài đặt, cấu hình môi trường
+  2. kiểm tra images cần cho triển khai
+  3. kiểm tra đảm bảo có file jar biên dịch ứng dụng
+  4. đóng gói file jar ứng dụng thành image, đẩy lên repository
+  5. thực hiện kịch bản kiểm thử, và chờ kiểm thử thủ công
+  6. thông báo phiên bản
 
 ## phương án triển khai pipeline
  - đóng gói ứng dụng thành docker image để mô phỏng chính xác môi trường production
