@@ -12,29 +12,40 @@
  - cấu hình phần cứng, phần mềm, dữ liệu (sao chép từ production đã được ẩn danh)
  - kiểm tra hiệu năng, bảo mật và tích hợp
  - mô phỏng môi trường production. nhằm kiểm tra và đánh giá ứng dụng
+ - mô phỏng triển khai trên nhiều server
 > đảm bảo các tính năng mới, bản sửa lỗi hoặc cập nhật không gây lỗi khi đưa lên production
 
 # các thông tin có sẵn
 - có thông tin:
-  - file jar biên dịch ứng dụng
-  - images triển khai ứng dụng ở giai đoạn trước
-  - triển khai cố định database và frontend
+  - mã nguồn triển khai ứng dụng
+  - file setup cho các dịch vụ đi kèm: Frontend, Database
+  - images triển khai ứng dụng: Backend, Frontend, Database
+
 - cần thực hiện:
   1. thực hiện cài đặt, cấu hình môi trường
-  2. kiểm tra images cần cho triển khai
-  3. kiểm tra đảm bảo có file jar biên dịch ứng dụng
-  4. đóng gói file jar ứng dụng thành image, đẩy lên repository
-  5. thực hiện kịch bản kiểm thử, và chờ kiểm thử thủ công
-  6. thông báo phiên bản
+  2. kiểm tra mã nguồn đã triển khai ứng dụng
+  3. kiểm tra các image cần cho triển khai ứng dụng
+  4. đóng gói ứng dụng thành image, đẩy lên repository
+  5. thực hiện triển khai ứng dụng với image được build
+  6. thực hiện kiểm thử tải (Load performance), và chờ kiểm thử thủ công
+  7. thông báo phiên bản và triển khai phiên bản mới lên.
 
 ## phương án triển khai pipeline
- - đóng gói ứng dụng thành docker image để mô phỏng chính xác môi trường production
- - đóng gói toàn bộ mã nguồn, thư viện và cấu hình  thành docker image. sau đó triển khai dưới dạng docker container
+ - triển khai Database bằng Daemon
+ - triển khai Backend và Frontend bằng docker
+ - chạy các kiểm thử, và quét bảo mật bằng docker container
  > phản ánh đúng trạng thái của Production, giúp phát hiện lỗi tiềm ẩn, hỗ trợ kiểm thử tích hợp và hiệu năng
 
 ## chiến lược triển khai: thực thi tự động khi code được merge và tag thành công
 ### ***các Stages trong pipeline***
-**1. Sercurity Detection Source code:** quét Source code để tìm các lỗ hổng có nguy cơ bảo mật thường thấy
+**1. Build Environment:** Setup môi trường Docker
+- cập nhật và cài đặt môi trường docker
+- kiểm tra dựa trên listimages.txt và registry để thực hiện kéo các image cần thiết
+
+=> đảm bảo việc deploy lên server mới hay cũ thì dự án đều có đầy đủ những package, images cần thiết để deploy ứng dụng
+> thực hiện tự động
+
+**2. Sercurity Detection Source code:** quét Source code để tìm các lỗ hổng có nguy cơ bảo mật thường thấy
 - lỗ hỏng bảo mật (vuln) trong các dependency
 - cấu hình sai có thể gây rủi ro
 - dữ liệu nhạy cảm như API Key, mật khẩu
@@ -42,18 +53,11 @@
 => đảm bảo rằng mã nguồn không xuất hiện các lỗ hổng, rủi ro bảo mật
 > thực hiện tự động
 
-**2. Sercurity Detection - Scan Base Images-Dockerfiles:**
+**3. Sercurity Detection - Scan Base Images-Dockerfiles:**
 - thực hiện quét bảo mật với các docker images trong listimages.txt
 
 => đảm bảo các images được dùng để triển khai ứng dụng không bị lợi dụng bởi kẻ tấn công
 > thực hiện tự động
-
-**3. Build Environment:** tái tạo môi trường chuẩn cho dự án
-- cài đầy đủ các package
-- tải đầy đủ các images lên server
-
-=> đảm bảo việc deploy lên server mới hay cũ thì dự án đều có đầy đủ những package, images cần thiết để deploy ứng dụng
-> thực hiện thủ công
 
 **4. Build Images-Push Images to Registry:**
 - tiến hành đóng gói ứng dụng thành docker images để triển khai môi trường khác nhau

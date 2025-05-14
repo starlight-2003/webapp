@@ -1,11 +1,11 @@
 ## build jar file
-FROM 10.6.18.16:5000/maven:3.6.1-jdk-13-alpine as build
+FROM 10.6.18.16:5000/maven:3.6.1-jdk-13-alpine
 WORKDIR /app
 COPY . .
 RUN mvn clean install -DskipTests=true
 ## Running 
 FROM 10.6.18.16:5000/openjdk:13-jdk-alpine
 WORKDIR /run 
-COPY --from=build /app/target/shoe-ShopingCart-0.0.1-SNAPSHOT.jar  /run/shoe-ShopingCart-0.0.1-SNAPSHOT.jar
+COPY --from=0 /app/shoeshop/target/shoe-ShopingCart-0.0.1-SNAPSHOT.jar  /run/shoe-ShopingCart-0.0.1-SNAPSHOT.jar
 EXPOSE 8080 
 ENTRYPOINT java -jar /run/shoe-ShopingCart-0.0.1-SNAPSHOT.jar
