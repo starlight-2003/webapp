@@ -4,7 +4,7 @@ WORKDIR /app
 COPY . .
 RUN mvn clean install -DskipTests=true
 ## Running 
-FROM 10.6.18.16:5000/openjdk:13-jdk-alpine
+FROM 10.6.18.16:5000/openjdk:17-jdk-alpine
 WORKDIR /run 
 COPY --from=0 /app/shoeshop/target/shoe-ShopingCart-0.0.1-SNAPSHOT.jar  /run/shoe-ShopingCart-0.0.1-SNAPSHOT.jar
 EXPOSE 8080 
