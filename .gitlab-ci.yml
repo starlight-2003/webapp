@@ -37,19 +37,15 @@ Build Image:
     - docker images | grep $AppImage
     - docker image inspect $AppImage:$AppVersion | grep Id
     - cd ..
-  when: manual
-  manual_confirmation: "Are you sure you want to build the image?"
 Push Image:
   stage: push
   tags:
     - node116
   script:
     - echo "Pushing Docker image to registry"
-    - echo "$registry"
+    - export registry=$registry
     - docker tag $AppImage:$AppVersion $registry/$AppImage:$AppVersion
     - docker push $registry/$AppImage:$AppVersion
-  when: manual
-  manual_confirmation: "Are you sure you want to push the image to the registry?"
   needs:
     - Build Image
 Deploy Application:
@@ -62,6 +58,8 @@ Deploy Application:
     - cd ..
     - sed -i "s/APP/$AppImage-$AppVersion/g" $CI_PROJECT_DIR/nginx/conf/default.conf
     - $frontendRunScript
+  when: manual
+  manual_confirmation: "Are you sure you want to deploy the application?"
 Release Version:
   stage: Notify
   tags:
