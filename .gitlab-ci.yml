@@ -43,8 +43,8 @@ Push Image:
     - node116
   script:
     - echo "Pushing Docker image to registry"
-    - docker tag $AppImage:$AppVersion 10.6.18.16/$AppImage:$AppVersion
-    - docker push 10.6.18.16/$AppImage:$AppVersion
+    - docker tag $AppImage:$AppVersion 10.6.18.16:5000/$AppImage:$AppVersion
+    - docker push 10.6.18.16:5000/$AppImage:$AppVersion
   needs:
     - Build Image
 Deploy Application:
