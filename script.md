@@ -158,5 +158,52 @@ Version 1: triển khai với môi trường docker
     => thực hiện thủ công
 ## 5. Pipeline => Biên dịch
 Version 1:
-  - 
+<!-- Build Image:
+      stage: build
+      tags:
+        - node116
+      script:
+        - sed -i "s/DB_HOST/$DB_HOST/g" $CI_PROJECT_DIR/shoeshop/src/main/resources/application.properties
+        - sed -i "s/DB_USER/$db_User/g" $CI_PROJECT_DIR/shoeshop/src/main/resources/application.properties
+        - sed -i "s/DB_PASS/$db_Pass/g" $CI_PROJECT_DIR/shoeshop/src/main/resources/application.properties
+        - sed -i "s/shoeshop/$Database_Name/g" $CI_PROJECT_DIR/shoeshop/src/main/resources/application.properties
+        - cd $CI_PROJECT_DIR/shoeshop
+
+        - echo "Building Docker image"
+        - $appBuildScript
+        - $appSaveImage
+        # kiểm tra ID image
+        - docker images | grep $AppImage
+        - docker image inspect $AppImage:$AppVersion | grep Id
+        - cd ..
+      when: manual
+      manual_confirmation: "Are you sure you want to build the image?"
+    Push Image:
+      stage: push
+      tags:
+        - node116
+      script:
+        - echo "Pushing Docker image to registry"
+        - docker tag $AppImage:$AppVersion $registry/$AppImage:$AppVersion
+        - docker push $registry/$AppImage:$AppVersion
+      when: manual
+      manual_confirmation: "Are you sure you want to push the image to the registry?"
+      needs:
+        - Build Image
+    Deploy Application:
+      stage: deploy
+      tags:
+        - node116
+      script:
+        - echo "Deploying application to server"
+        - $appRunScript
+        - cd ..
+        - sed -i "s/APP/$AppImage-$AppVersion/g" $CI_PROJECT_DIR/nginx/conf/default.conf
+        - $frontendRunScript
+    Release Version:
+      stage: Notify
+      tags:
+        - node116
+      script:
+        - echo "Deployment application completed. Active version:${AppVersion}" -->
 CICD => Monitor => Quản lý version => Quản lý SC =>  Cloud 
