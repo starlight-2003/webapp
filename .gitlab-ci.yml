@@ -29,6 +29,7 @@ Build Image:
     - sed -i "s/DB_USER/$db_User/g" $CI_PROJECT_DIR/shoeshop/src/main/resources/application.properties
     - sed -i "s/DB_PASS/$db_Pass/g" $CI_PROJECT_DIR/shoeshop/src/main/resources/application.properties
     - sed -i "s/shoeshop/$Database_Name/g" $CI_PROJECT_DIR/shoeshop/src/main/resources/application.properties
+    - cat $CI_PROJECT_DIR/shoeshop/src/main/resources/application.properties
     - cd $CI_PROJECT_DIR/shoeshop
     - echo "Building Docker image"
 
