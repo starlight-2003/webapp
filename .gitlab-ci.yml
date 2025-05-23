@@ -34,9 +34,6 @@ Build Image:
     - echo "Building Docker image"
 
     - $appBuildScript
-    # kiểm tra ID image
-    - docker images | grep $AppImage
-    - docker image inspect $AppImage:$AppVersion | grep Id
     - cd ..
 Push Image:
   stage: push
