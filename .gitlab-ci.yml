@@ -13,7 +13,7 @@ variables:
   frontend_https_Port: "443"
   appBuildScript: "docker build -t $AppImage:$AppVersion -f Dockerfile ."
   appSaveImage: "docker save $AppImage:$AppVersion > $AppImage:$AppVersion.tar"
-  appRunScript: "docker rm -f $AppImage-$AppVersion && docker run -d --name $AppImage-$AppVersion --restart always -p 8080 -network $CICD_Network $AppImage:$AppVersion"
+  appRunScript: "docker rm -f $AppImage-$AppVersion && docker run -d --name $AppImage-$AppVersion --restart always -p 8080 --network $CICD_Network $AppImage:$AppVersion"
   frontendRunScript: "docker rm -f $frontendName && docker run -d --name $frontendName --restart always -p $frontend_http_Port:80 -p $frontend_https_Port:443 -v $CI_PROJECT_DIR/nginx/conf:/etc/nginx/conf.d:ro --network $CICD_Network $frontendName $registry/nginx:latest"
 workflow:
   rules: 
@@ -31,8 +31,9 @@ Build Image:
     - sed -i "s/DB_PASS/$db_Pass/g" $CI_PROJECT_DIR/shoeshop/src/main/resources/application.properties
     - sed -i "s/shoeshop/$Database_Name/g" $CI_PROJECT_DIR/shoeshop/src/main/resources/application.properties
     - cd $CI_PROJECT_DIR/shoeshop
-
+    - pwd
     - echo "Building Docker image"
+
     - $appBuildScript
     - $appSaveImage
     # kiểm tra ID image
