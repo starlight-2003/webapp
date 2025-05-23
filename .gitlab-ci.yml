@@ -69,4 +69,6 @@ Release Version:
     - node116
   script:
     - echo "Deployment application completed. Active version:${AppVersion}"
+
+
     
