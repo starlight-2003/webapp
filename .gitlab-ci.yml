@@ -17,7 +17,7 @@ variables:
   frontendRunScript: "docker rm -f $frontendName && docker run -d --name $frontendName --restart always -p $frontend_http_Port:80 -p $frontend_https_Port:443 -v $CI_PROJECT_DIR/nginx/conf:/etc/nginx/conf.d:ro --network $CICD_Network $frontendName $registry/nginx:latest"
 workflow:
   rules: 
-    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "staging" && $GITLAB_USER_ROLE == "Developer"'
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "staging" && $GITLAB_USER_LOGIN == "test"'
       when: always
     - when: never
 
