@@ -13,7 +13,7 @@ variables:
   frontend_https_Port: "443"
   appBuildScript: "docker build -t $AppImage:$AppVersion -f Dockerfile ."
   appRunScript: "docker run -d --name $AppImage-$AppVersion --restart always -p 8080 --network $CICD_Network $AppImage:$AppVersion"
-  frontendRunScript: "docker run -d --name $frontendName --restart always -p $frontend_http_Port:80 -p $frontend_https_Port:443 -v $CI_PROJECT_DIR/nginx/conf:/etc/nginx/conf.d:ro --network $CICD_Network $frontendName $registry/nginx"
+  frontendRunScript: "docker run -d --name $frontendName --restart always -p $frontend_http_Port:80 -p $frontend_https_Port:443 -v $CI_PROJECT_DIR/nginx/conf:/etc/nginx/conf.d:ro --network $CICD_Network $frontendName 10.6.18.16:5000/nginx"
 workflow:
   rules: 
     - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "staging" && $GITLAB_USER_LOGIN == "test"'
