@@ -36,7 +36,7 @@ Sercuity Detection - Scan Base Images:
     - node116
   script:
     - echo "Running security scan on base images"
-    - docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v $HOME/.cache:/root/.cache -v $(pwd)/listimages.txt:/listimages.txt $registry/aquasec/trivy:latest bash -c 'while read image; do trivy image --severity HIGH,CRITICAL --no-progress "$image"; done < /listimages.txt'
+    - docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v $HOME/.cache:/root/.cache -v $(pwd)/listimages.txt:/listimages.txt --entrypoint sh $registry/aquasec/trivy:latest -c 'while read image; do /usr/local/bin/trivy image --severity HIGH,CRITICAL --no-progress "$image"; done < /listimages.txt'
 Build Image:
   stage: build
   tags:
