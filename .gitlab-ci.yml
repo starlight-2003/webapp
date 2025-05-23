@@ -43,7 +43,7 @@ Push Image:
     - node116
   script:
     - echo "Pushing Docker image to registry"
-    - export registry=$registry
+    - echo "docker tag $AppImage:$AppVersion $registry/$AppImage:$AppVersion"
     - docker tag $AppImage:$AppVersion $registry/$AppImage:$AppVersion
     - docker push $registry/$AppImage:$AppVersion
   needs:
