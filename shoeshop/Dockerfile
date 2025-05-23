@@ -4,7 +4,7 @@ WORKDIR /app
 COPY . .
 RUN mvn clean install -DskipTests=true
 ## kiểm tra file jar
-RUN ls -l /app/shoeshop/target
+RUN ls -l /app
 ## Running 
 FROM 10.6.18.16:5000/openjdk:17-jdk-alpine
 WORKDIR /run 
