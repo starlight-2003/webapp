@@ -13,7 +13,7 @@ variables:
   frontend_https_Port: "443"
   appBuildScript: "docker build -t $AppImage:$AppVersion -f Dockerfile ."
   appRunScript: "docker run -d --name $AppImage-$AppVersion --restart always -p 8080 --network $CICD_Network $AppImage:$AppVersion"
-  frontendRunScript: "docker rm -f $frontendName && docker run -d --name $frontendName --restart always -p $frontend_http_Port:80 -p $frontend_https_Port:443 -v $CI_PROJECT_DIR/nginx/conf:/etc/nginx/conf.d:ro --network $CICD_Network $frontendName $registry/nginx:latest"
+  frontendRunScript: "docker run -d --name $frontendName --restart always -p $frontend_http_Port:80 -p $frontend_https_Port:443 -v $CI_PROJECT_DIR/nginx/conf:/etc/nginx/conf.d:ro --network $CICD_Network $frontendName $registry/nginx:latest"
 workflow:
   rules: 
     - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "staging" && $GITLAB_USER_LOGIN == "test"'
@@ -57,6 +57,7 @@ Deploy Application:
     - $appRunScript
     - cd ..
     - sed -i "s/APP/$AppImage-$AppVersion/g" $CI_PROJECT_DIR/nginx/conf/default.conf
+    - docker rm -f $frontendName
     - $frontendRunScript
   when: manual
   manual_confirmation: "Are you sure you want to deploy the application?"
