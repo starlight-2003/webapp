@@ -86,14 +86,15 @@ Version 1: triển khai ứng dụng
     - Daemon Service => mariadb
   - **Build và lưu trữ**
     - chỉnh sửa các file config => `Các kết nối`, `Secret`, ....
-    - biên dịch ứng dụng => `maven` => file "shoe-ShopingCart-0.0.1-SNAPSHOT.jar"
+    - Build ứng dụng thành docker Image => `Dockerfile`
+      - biên dịch ứng dụng => `maven` => tạo file "shoe-ShopingCart-0.0.1-SNAPSHOT.jar"
+      - chạy ứng dụng => `openjdk` => chạy file "shoe-ShopingCart-0.0.1-SNAPSHOT.jar"
     - lưu trữ => phiên bản cụ thể => registry 10.6.18.16
   - **triển khai ứng dụng**
-    - triển khai backend => openjdk => chạy file .jar đã có
+    - tạo container với image đã tạo
     - triển khai frontend => nginx
   - **thông báo và xác nhận phiên bản hoạt động**
-    - gửi thông báo 
-    - triển khai lại từ đầu tới cuối => `Build`, `Lưu trữ`
+    - gửi thông báo
 
 Version 2: triển khai, kiểm thử và bảo mật
   <!-- - Scan Securyti
@@ -117,6 +118,28 @@ Version 2: triển khai, kiểm thử và bảo mật
   -   - Stop ứng dụng mới && Run ứng dụng cũ
   -   - Giám sát quá trình build có lỗi hay không
   -   - Build hoàn tất => kiểm tra app hoạt động chưa -->
+  - **Scan mã nguồn và công cụ** : dùng `trivy`
+    - Scan mã nguồn => `vuln`, `config`, `Secret`
+    - Scan công cụ => `HIGH`, `CRITICAL`
+  - **Build và lưu trữ**
+    - chỉnh sửa các file config => `Các kết nối`, `Secret`, ....
+    - Build ứng dụng thành docker Image => `Dockerfile`
+      - biên dịch ứng dụng => `maven` => tạo file "shoe-ShopingCart-0.0.1-SNAPSHOT.jar"
+      - chạy ứng dụng => `openjdk` => chạy file "shoe-ShopingCart-0.0.1-SNAPSHOT.jar"
+    - Scan image với trivy -> đảm bảo không có lỗ hổng
+    - lưu trữ => phiên bản cụ thể => registry 10.6.18.16
+  - **triển khai ứng dụng**
+    - triển khai backend => openjdk => chạy file .jar đã có
+    - triển khai frontend => nginx
+  - **kiểm thử**
+    - DAST: kiểm thử tải
+      - tạo file k6_script.js 
+      - chạy file -> mô phỏng lượt truy cập
+    - UAT: kiểm thử thủ công
+      - gửi thông báo đến ứng dụng
+  - **thông báo và xác nhận phiên bản hoạt động**
+    - gửi thông báo 
+    - triển khai lại từ đầu tới cuối => `Build`, `kiểm thử`, `Lưu trữ`
 
 Version 3: lựa chọn chiến lược triển khai cụ thể (blue/green hoặc canary,....)
   <!-- - Scan Securyti
@@ -156,54 +179,55 @@ Version 1: triển khai với môi trường docker
     - gửi thông báo 
     - triển khai lại từ đầu tới cuối => `Build`, `Bảo mật` và `Lưu trữ`
     => thực hiện thủ công
-## 5. Pipeline => Biên dịch
-Version 1:
-<!-- Build Image:
-      stage: build
-      tags:
-        - node116
-      script:
-        - sed -i "s/DB_HOST/$DB_HOST/g" $CI_PROJECT_DIR/shoeshop/src/main/resources/application.properties
-        - sed -i "s/DB_USER/$db_User/g" $CI_PROJECT_DIR/shoeshop/src/main/resources/application.properties
-        - sed -i "s/DB_PASS/$db_Pass/g" $CI_PROJECT_DIR/shoeshop/src/main/resources/application.properties
-        - sed -i "s/shoeshop/$Database_Name/g" $CI_PROJECT_DIR/shoeshop/src/main/resources/application.properties
-        - cd $CI_PROJECT_DIR/shoeshop
 
-        - echo "Building Docker image"
-        - $appBuildScript
-        - $appSaveImage
-        # kiểm tra ID image
-        - docker images | grep $AppImage
-        - docker image inspect $AppImage:$AppVersion | grep Id
-        - cd ..
-      when: manual
-      manual_confirmation: "Are you sure you want to build the image?"
-    Push Image:
-      stage: push
-      tags:
-        - node116
-      script:
-        - echo "Pushing Docker image to registry"
-        - docker tag $AppImage:$AppVersion $registry/$AppImage:$AppVersion
-        - docker push $registry/$AppImage:$AppVersion
-      when: manual
-      manual_confirmation: "Are you sure you want to push the image to the registry?"
-      needs:
-        - Build Image
-    Deploy Application:
-      stage: deploy
-      tags:
-        - node116
-      script:
-        - echo "Deploying application to server"
-        - $appRunScript
-        - cd ..
-        - sed -i "s/APP/$AppImage-$AppVersion/g" $CI_PROJECT_DIR/nginx/conf/default.conf
-        - $frontendRunScript
-    Release Version:
-      stage: Notify
-      tags:
-        - node116
-      script:
-        - echo "Deployment application completed. Active version:${AppVersion}" -->
+Version 2: 
+## 5. Pipeline => Biên dịch
+Version 1: triển khai ứng dụng cơ bản
+  <!--Build Image:
+        stage: build
+        tags:
+          - node116
+        script:
+          - sed -i "s/DB_HOST/$DB_HOST/g" $CI_PROJECT_DIR/shoeshop/src/main/resources/application.properties
+          - sed -i "s/DB_USER/$dbUser/g" $CI_PROJECT_DIR/shoeshop/src/main/resources/application.properties
+          - sed -i "s/DB_PASS/$dbPass/g" $CI_PROJECT_DIR/shoeshop/src/main/resources/application.properties
+          - sed -i "s/shoeshop/$Database_Name/g" $CI_PROJECT_DIR/shoeshop/src/main/resources/application.properties
+          - cat $CI_PROJECT_DIR/shoeshop/src/main/resources/application.properties
+          - cd $CI_PROJECT_DIR/shoeshop
+          - echo "Building Docker image"
+          - $appBuildScript
+          - cd ..
+      Push Image:
+        stage: push
+        tags:
+          - node116
+        script:
+          - echo "Pushing Docker image to registry"
+          - docker tag $AppImage:$AppVersion 10.6.18.16:5000/$AppImage:$AppVersion
+          - docker push 10.6.18.16:5000/$AppImage:$AppVersion
+        needs:
+          - Build Image
+      Deploy Application:
+        stage: deploy
+        tags:
+          - node116
+        script:
+          - echo "Deploying application to server"
+          - docker rm -f $AppImage-$AppVersion
+          - $appRunScript
+          - cd ..
+          - sed -i "s/APP/$AppImage-$AppVersion/g" $CI_PROJECT_DIR/nginx/conf/default.conf
+          - docker rm -f $frontendName
+          - $frontendRunScript
+        when: manual
+        manual_confirmation: "Are you sure you want to deploy the application?"
+      Release Version:
+        stage: Notify
+        tags:
+          - node116
+        script:
+          - echo "Deployment application completed. Active version:${AppVersion}" -->
+
+Version 2:
+
 CICD => Monitor => Quản lý version => Quản lý SC =>  Cloud 

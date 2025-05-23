@@ -1,6 +1,9 @@
 stages:
+  - Security
   - build
   - push
+  - DAST
+  - UAT
   - deploy
   - Notify
 variables:
@@ -20,6 +23,20 @@ workflow:
       when: always
     - when: never
 
+Sercurity Detection Source code:
+  stage: Security
+  tags:
+    - node116
+  script:
+    - echo "Running security scan on source code"
+    - docker run --rm -v $CI_PROJECT_DIR/shoeshop:/app -v $HOME/.cache:/root/.cache $registry/aquasec/trivy:latest fs /app --scanners vuln,secret,config  --no-progress --skip-dirs .git,vendor
+Sercuity Detection - Scan Base Images:
+  stage: Security
+  tags:
+    - node116
+  script:
+    - echo "Running security scan on base images"
+    - docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v $HOME/.cache:/root/.cache -v $(pwd)/listimages.txt:/listimages.txt $registry/aquasec/trivy:latest bash -c 'while read image; do trivy image --severity HIGH,CRITICAL --no-progress "$image"; done < /listimages.txt'
 Build Image:
   stage: build
   tags:
@@ -29,11 +46,10 @@ Build Image:
     - sed -i "s/DB_USER/$dbUser/g" $CI_PROJECT_DIR/shoeshop/src/main/resources/application.properties
     - sed -i "s/DB_PASS/$dbPass/g" $CI_PROJECT_DIR/shoeshop/src/main/resources/application.properties
     - sed -i "s/shoeshop/$Database_Name/g" $CI_PROJECT_DIR/shoeshop/src/main/resources/application.properties
-    - cat $CI_PROJECT_DIR/shoeshop/src/main/resources/application.properties
     - cd $CI_PROJECT_DIR/shoeshop
     - echo "Building Docker image"
-
     - $appBuildScript
+    - docker run --rm -v /var/run/docker.sock:/var/run/docker.sock $registry/aquasec/trivy:latest image --severity CRITICAL,HIGH $AppImage:$AppVersion
     - cd ..
 Push Image:
   stage: push
@@ -59,12 +75,46 @@ Deploy Application:
     - $frontendRunScript
   when: manual
   manual_confirmation: "Are you sure you want to deploy the application?"
+DAST - Auto performance test:
+  stage: DAST
+  tags:
+    - node116
+  script:
+    - echo "Running DAST scan"
+    - docker run --rm  -i $registry/grafana/k6:latest run - < $CI_PROJECT_DIR/k6.js
+UAT - Manual testing:
+  stage: UAT
+  tags:
+    - node116
+  script:
+    - echo "Running UAT tests"
+    - curl -s -X POST "https://api.telegram.org/bot$TOKEN_BOTFATHER" -d "chat_id=$CHAT_ID&text="Load performance Testing is done ready for UAT" | sed 's/"/\\"/g')"
+  when: manual
 Release Version:
   stage: Notify
   tags:
     - node116
   script:
     - echo "Deployment application completed. Active version:${AppVersion}"
+    - echo "Building images for Production..."
+
+    - sed -i "s/DB_HOST/$DB_HOST/g" $CI_PROJECT_DIR/shoeshop/src/main/resources/application.properties
+    - sed -i "s/DB_USER/$dbUser/g" $CI_PROJECT_DIR/shoeshop/src/main/resources/application.properties
+    - sed -i "s/DB_PASS/$dbPass/g" $CI_PROJECT_DIR/shoeshop/src/main/resources/application.properties
+    - sed -i "s/shoeshop/$Database_Name/g" $CI_PROJECT_DIR/shoeshop/src/main/resources/application.properties
+
+    - cd $CI_PROJECT_DIR/shoeshop
+    - $appBuildScript
+
+    - echo "Running security scan on base images"
+    - docker run --rm -v /var/run/docker.sock:/var/run/docker.sock $registry/aquasec/trivy:latest image --severity CRITICAL,HIGH $AppImage:$AppVersion
+    
+    - echo "Pushing Docker image to registry"
+    - docker tag $AppImage:$AppVersion 10.6.18.16:5000/$AppImage:$AppVersion
+    - docker push 10.6.18.16:5000/$AppImage:$AppVersion
+  when: manual
+  manual_confirmation: "Are you sure you want to release the version:$AppVersion"
+  allow_failure: true
 
 
     
