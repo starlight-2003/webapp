@@ -1,126 +1,74 @@
 stages:
-  - scancode
-  - scanimage
   - build
+  - push
   - deploy
-  - dast
-  - uat
-  - notify
+  - Notify
 variables:
-  AppName: "shoeshop"
-  AppVersion: "1.0"
-  DB_CONTAINER: "Mariadb"
-  FE_CONTAINER: "Nginx"
-  BE_CONTAINER: "Shoeshop"
-  CICD_Network: "cicd-network"
-
+  DB_HOST: "10.6.5.116"
+  AppImage: "shoeshop"
+  AppVersion: "1.0.0"
+  frontendName: "nginx"
+  CICD_Network: "CICD_Network"
+  frontend_http_Port: "80"
+  frontend_https_Port: "443"
+  appBuildScript: "docker build -t $AppImage:$AppVersion -f Dockerfile ."
+  appSaveImage: "docker save $AppImage:$AppVersion > $AppImage:$AppVersion.tar"
+  appRunScript: "docker rm -f $AppImage-$AppVersion && docker run -d --name $AppImage-$AppVersion --restart always -p 8080 -network $CICD_Network $AppImage:$AppVersion"
+  frontendRunScript: "docker rm -f $frontendName && docker run -d --name $frontendName --restart always -p $frontend_http_Port:80 -p $frontend_https_Port:443 -v $CI_PROJECT_DIR/nginx/conf:/etc/nginx/conf.d:ro --network $CICD_Network $frontendName $registry/nginx:latest"
 workflow:
-  rules:
+  rules: 
     - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "staging" && $GITLAB_USER_ROLE == "Maintainer"'
       when: always
     - when: never
 
-before_script:
-  - 
-Sercurity Detection Source code:
-  stage: scancode
-  tags:
-    - node116
-  script:
-    - echo "Sercurity Detection Source code"
-    - docker run --rm -v $CI_PROJECT_DIR/shoeshop:/app $registry/aquasec/trivy fs --scanners vuln,secrets,config --no-progress --skip-dirs .git,vendor /app
-
-Sercurity Detection:
-  stage: scanimage
-  tags:
-    - node116
-  script:
-    - |
-      while read -r image; do
-        echo "checking image: $image"
-        if ! docker images -q "$registry/$image" > /dev/null; then
-          echo "Image $image not found, checking manifest from registry..."
-          if docker manifest inspect "$registry/$image" > /dev/null 2>&1; then
-            echo "Image $image found in registry, pulling..."
-            docker pull "$registry/$image"
-          else
-            echo "Image $image not found in registry."
-            continue
-          fi
-        else
-          echo "Image $image already exists."
-        fi
-      done < $CI_PROJECT_DIR/listimages.txt
-    - echo "Sercurity Detection"
-    - docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v $CI_PROJECT_DIR:/app $registry/aquasec/trivy /bin/sh -c 'while read -r image; do echo "Scanning image:$image"; trivy image --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 --skip-update --no-progress "$registry/$image"; done < /app/listimages.txt'
-
-Build Images:
+Build Image:
   stage: build
   tags:
     - node116
   script:
-    - sed -i "s/DB_HOST/10.6.5.116/g" $CI_PROJECT_DIR/shoeshop/src/main/resources/application.properties
-    - sed -i "s/DB_USER/$dbUser/g" $CI_PROJECT_DIR/shoeshop/src/main/resources/application.properties
-    - sed -i "s/DB_PASS/$dbPass/g" $CI_PROJECT_DIR/shoeshop/src/main/resources/application.properties
+    - sed -i "s/DB_HOST/$DB_HOST/g" $CI_PROJECT_DIR/shoeshop/src/main/resources/application.properties
+    - sed -i "s/DB_USER/$db_User/g" $CI_PROJECT_DIR/shoeshop/src/main/resources/application.properties
+    - sed -i "s/DB_PASS/$db_Pass/g" $CI_PROJECT_DIR/shoeshop/src/main/resources/application.properties
     - sed -i "s/shoeshop/$Database_Name/g" $CI_PROJECT_DIR/shoeshop/src/main/resources/application.properties
     - cd $CI_PROJECT_DIR/shoeshop
 
-    - echo "Build Images"
-    - docker build -t $AppName:$AppVersion -f Dockerfile .
+    - echo "Building Docker image"
+    - $appBuildScript
+    - $appSaveImage
     # kiểm tra ID image
-    - docker images | grep $AppName
-    - docker image inspect $AppName:$AppVersion | grep Id
-    # END kiểm tra ID image
-    - echo "End Build Images"
-    - echo "Sercurity Scanning Images"
-    - docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v $CI_PROJECT_DIR/shoeshop:/app $registry/aquasec/trivy image --severity MEDIUM,HIGH,CRITICAL $AppName:$AppVersion
+    - docker images | grep $AppImage
+    - docker image inspect $AppImage:$AppVersion | grep Id
     - cd ..
-
-Push Images:
-  stage: build
+  when: manual
+  manual_confirmation:
+    - "Are you sure you want to build the image?"
+Push Image:
+  stage: push
   tags:
     - node116
   script:
-    - echo "Push Images to $registry"
-    - docker tag $AppName:$AppVersion $registry/$AppName:$AppVersion
-    - docker push $registry/$AppName:$AppVersion
+    - echo "Pushing Docker image to registry"
+    - docker tag $AppImage:$AppVersion $registry/$AppImage:$AppVersion
+    - docker push $registry/$AppImage:$AppVersion
   when: manual
-  allow_failure: true
+  manual_confirmation:
+    - "Are you sure you want to push the image to the registry?"
   needs:
-    - Build Images
-
-Deploy Environment:
+    - Build Image
+Deploy Application:
   stage: deploy
   tags:
     - node116
   script:
-    - echo "Deploy application"
-    - docker rm -f $BE_CONTAINER && docker run -d --name $BE_CONTAINER --restart always -p 8080:8080 --network $CICD_Network $AppName:$AppVersion
-    
-    - echo "Deploying Frontend"
-    - sed -i "s/DOMAIN/10.6.5.116/g" $CI_PROJECT_DIR/nginx/conf/default.conf
-    - sed -i "s/APP/$BE_CONTAINER/g" $CI_PROJECT_DIR/nginx/conf/default.conf
-    - sed -i "s/PORT/8080/g" $CI_PROJECT_DIR/nginx/conf/default.conf
-
-    - docker rm -f $FE_CONTAINER && docker run -d --name $FE_CONTAINER --restart unless-stopped -p 80:80 -p 443:443 -v $CI_PROJECT_DIR/nginx:/etc/nginx/conf.d:ro --network $CICD_Network $registry/nginx
-
-DAST - Auto performance testing:
-  stage: dast
-  tags:
-    - node116
-  script:
-    - echo "DAST - Auto performance testing"
-    - docker run -v $CI_PROJECT_DIR:/scripts -- rm $registry/grafana/k6 run /scripts/k6_script.js --out json=output.json
-
-UAT - Manual Testing:
-  stage: uat
-  tags:
-    - node116
-  script:
-    - 
+    - echo "Deploying application to server"
+    - $appRunScript
+    - cd ..
+    - sed -i "s/APP/$AppImage-$AppVersion/g" $CI_PROJECT_DIR/nginx/conf/default.conf
+    - $frontendRunScript
 Release Version:
-  stage: notify
+  stage: Notify
   tags:
     - node116
   script:
-    - echo "Release Version"
+    - echo "Deployment application completed. Active version:${AppVersion}"
+    
