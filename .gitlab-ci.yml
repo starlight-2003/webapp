@@ -40,8 +40,7 @@ Build Image:
     - docker image inspect $AppImage:$AppVersion | grep Id
     - cd ..
   when: manual
-  manual_confirmation:
-    - "Are you sure you want to build the image?"
+  manual_confirmation: "Are you sure you want to build the image?"
 Push Image:
   stage: push
   tags:
@@ -51,8 +50,7 @@ Push Image:
     - docker tag $AppImage:$AppVersion $registry/$AppImage:$AppVersion
     - docker push $registry/$AppImage:$AppVersion
   when: manual
-  manual_confirmation:
-    - "Are you sure you want to push the image to the registry?"
+  manual_confirmation: "Are you sure you want to push the image to the registry?"
   needs:
     - Build Image
 Deploy Application:
