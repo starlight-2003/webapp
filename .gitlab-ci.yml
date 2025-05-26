@@ -1,5 +1,6 @@
 stages:
   - Security
+  - Security-Base-Images
   - build
   - push
   - deploy
@@ -31,7 +32,7 @@ Sercurity Detection Source code:
     - echo "Running security scan on source code"
     - docker run --rm -v $CI_PROJECT_DIR/shoeshop:/app  $registry/aquasec/trivy:latest fs /app --scanners vuln,secret,config  --no-progress --skip-dirs .git,vendor
 Sercuity Detection - Scan Base Images:
-  stage: Security
+  stage: Security-Base-Images
   tags:
     - node116
   script:
