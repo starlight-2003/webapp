@@ -84,7 +84,7 @@ DAST - Auto performance test:
     - node116
   script:
     - echo "Running DAST scan"
-    - sed -i "s/APP/$AppImage-$AppVersion/g" $CI_PROJECT_DIR/k6_script.js
+    - sed -i "s/APP/$AppImage/g" $CI_PROJECT_DIR/k6_script.js
     - docker run --rm  -i $registry/grafana/k6:latest run - < $CI_PROJECT_DIR/k6_script.js
 UAT - Manual testing:
   stage: UAT
