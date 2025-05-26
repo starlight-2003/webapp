@@ -10,7 +10,7 @@ export let options = {
 }
 
 export default function () {
-    let res = http.get('http://shoeshop:8080/');
+    let res = http.get('http://APP:8080/');
     check(res, {
         'status was 200': (r) => r.status === 200,
         'response time is < 500ms': (r) => r.timings.duration < 500,

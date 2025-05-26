@@ -2,9 +2,9 @@ stages:
   - Security
   - build
   - push
+  - deploy
   - DAST
   - UAT
-  - deploy
   - Notify
 variables:
   DB_HOST: "10.6.5.116"
@@ -14,7 +14,7 @@ variables:
   CICD_Network: "CICD_Network"
   frontend_http_Port: "80"
   frontend_https_Port: "443"
-  appBuildScript: "docker build -t $AppImage:$AppVersion -f Dockerfile ."
+  appBuildScript: "docker build -t $AppImage:$AppVersion -f Dockerfile . --no-cache"
   appRunScript: "docker run -d --name $AppImage-$AppVersion --restart always -p 8080 --network $CICD_Network $AppImage:$AppVersion"
   frontendRunScript: "docker run -d --name $frontendName --restart always -p $frontend_http_Port:80 -p $frontend_https_Port:443 -v $CI_PROJECT_DIR/nginx/conf:/etc/nginx/conf.d:ro --network $CICD_Network 10.6.18.16:5000/nginx"
 workflow:
@@ -29,14 +29,14 @@ Sercurity Detection Source code:
     - node116
   script:
     - echo "Running security scan on source code"
-    - docker run --rm -v $CI_PROJECT_DIR/shoeshop:/app -v $HOME/.cache:/root/.cache $registry/aquasec/trivy:latest fs /app --scanners vuln,secret,config  --no-progress --skip-dirs .git,vendor
+    - docker run --rm -v $CI_PROJECT_DIR/shoeshop:/app  $registry/aquasec/trivy:latest fs /app --scanners vuln,secret,config  --no-progress --skip-dirs .git,vendor
 Sercuity Detection - Scan Base Images:
   stage: Security
   tags:
     - node116
   script:
     - echo "Running security scan on base images"
-    - docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v $HOME/.cache:/root/.cache -v $(pwd)/listimages.txt:/listimages.txt --entrypoint sh $registry/aquasec/trivy:latest -c 'while read image; do /usr/local/bin/trivy image --severity HIGH,CRITICAL --no-progress "$image"; done < /listimages.txt'
+    - docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v $(pwd)/listimages.txt:/listimages.txt --entrypoint sh $registry/aquasec/trivy:latest -c 'while read image; do /usr/local/bin/trivy image --severity HIGH,CRITICAL --no-progress "$image"; done < /listimages.txt'
 Build Image:
   stage: build
   tags:
@@ -77,18 +77,20 @@ Deploy Application:
   manual_confirmation: "Are you sure you want to deploy the application?"
 DAST - Auto performance test:
   stage: DAST
+  dependencies:
+    - Deploy Application
   tags:
     - node116
   script:
     - echo "Running DAST scan"
-    - docker run --rm  -i $registry/grafana/k6:latest run - < $CI_PROJECT_DIR/k6.js
+    - sed -i "s/APP/$AppImage-$AppVersion/g" $CI_PROJECT_DIR/k6_script.js
+    - docker run --rm  -i $registry/grafana/k6:latest run - < $CI_PROJECT_DIR/k6_script.js
 UAT - Manual testing:
   stage: UAT
   tags:
     - node116
   script:
     - echo "Running UAT tests"
-    - curl -s -X POST "https://api.telegram.org/bot$TOKEN_BOTFATHER" -d "chat_id=$CHAT_ID&text="Load performance Testing is done ready for UAT" | sed 's/"/\\"/g')"
   when: manual
 Release Version:
   stage: Notify
