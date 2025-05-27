@@ -30,13 +30,14 @@ Sercurity Detection Source code:
     - node116
   script:
     - echo "Running security scan on source code"
-    - docker run --rm -v $CI_PROJECT_DIR/shoeshop:/app  $registry/aquasec/trivy:latest fs /app --scanners vuln,secret,config  --no-progress --skip-dirs .git,vendor --skip-db-update
+    - docker run --rm -v $CI_PROJECT_DIR/shoeshop:/app -v ~/.cache/trivy:/root/trivy/cache  $registry/aquasec/trivy:latest fs /app --scanners vuln,secret,misconfig  --no-progress --skip-dirs .git,vendor
 Sercuity Detection - Scan Base Images:
   stage: Security-Base-Images
   tags:
     - node116
   script:
     - echo "Running security scan on base images"
+    - docker run --rm -v $(pwd)/listimages.txt:/listimages.txt --entrypoint sh $registry/aquasec/trivy:latest -c 'while read image; do /usr/local/bin/trivy image
     - docker run --rm -v $(pwd)/listimages.txt:/listimages.txt --entrypoint sh $registry/aquasec/trivy:latest -c 'while read image; do /usr/local/bin/trivy image --severity HIGH,CRITICAL --no-progress "$image"; done < /listimages.txt'
 Build Image:
   stage: build
