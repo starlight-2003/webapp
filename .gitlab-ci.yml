@@ -44,9 +44,9 @@ Sercuity Detection - Scan Base Images:
     - echo "Running security scan on base images"
     #- docker run --rm -v $(pwd)/listimages.txt:/listimages.txt -v $CI_PROJECT_DIR/trivy-cache:/root/.cache/trivy  --entrypoint sh $registry/aquasec/trivy -c 'while read image; do /usr/local/bin/trivy image --severity HIGH,CRITICAL --no-progress --skip-db-update "$image"; done < /listimages.txt'
     - |
-      while read image; do
+      while IFS= read -r image || [ -n "$image"]; do
         echo "Scanning image: $registry/$image"
-        trivy image --severity CRITICAL,HIGH --skip-db-update "$registry/$image"
+        trivy image --severity HIGH,CRITICAL --no-progress --skip-db-update "$registry/$image"
       done < $CI_PROJECT_DIR/listimages.txt
 Build Image:
   stage: build
@@ -69,7 +69,7 @@ Push Image:
   script:
     - echo "Pushing Docker image to registry"
     - docker tag $AppImage:$AppVersion $registry/$AppImage:$AppVersion
-    - docker push registry/$AppImage:$AppVersion
+    - docker push $registry/$AppImage:$AppVersion
   needs:
     - Build Image
 Deploy Application:
