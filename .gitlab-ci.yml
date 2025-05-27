@@ -30,7 +30,7 @@ Sercurity Detection Source code:
     - node116
   script:
     - echo "Running security scan on source code"
-    - docker run --rm -v $CI_PROJECT_DIR/trivy-cache:/root/.cache/trivy aquasec/trivy:latest image --download-db-only
+    - docker run --rm -v $CI_PROJECT_DIR/trivy-cache:/root/.cache/trivy $registry/aquasec/trivy:latest image --download-db-only
 
     # - docker run --rm  -v $CI_PROJECT_DIR/shoeshop:/app -v $CI_PROJECT_DIR/trivy-cache:/root/.cache/trivy $registry/aquasec/trivy fs /app --scanners vuln,secret,misconfig --no-progress --skip-dirs .git,vendor --skip-db-update
     - docker run --rm -v $CI_PROJECT_DIR/shoeshop:/app -v $CI_PROJECT_DIR/trivy-cache:/root/.cache/trivy $registry/aquasec/trivy:latest fs /app --scanners vuln,secret,config  --no-progress --skip-dirs .git,vendor --skip-db-update
