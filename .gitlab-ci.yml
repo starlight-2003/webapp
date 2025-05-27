@@ -38,8 +38,7 @@ Sercuity Detection - Scan Base Images:
     - node116
   script:
     - echo "Running security scan on base images"
-    - docker run --rm -v $(pwd)/listimages.txt:/listimages.txt --entrypoint sh $registry/aquasec/trivy:latest -c 'while read image; do /usr/local/bin/trivy image
-    - docker run --rm -v $(pwd)/listimages.txt:/listimages.txt --entrypoint sh $registry/aquasec/trivy:latest -c 'while read image; do /usr/local/bin/trivy image --severity HIGH,CRITICAL --no-progress "$image"; done < /listimages.txt'
+    - docker run --rm -v $(pwd)/listimages.txt:/listimages.txt -v $CI_PROJECT_DIR/trivy-cache:/root/.cache/trivy  --entrypoint sh $registry/aquasec/trivy:latest -c 'while read image; do /usr/local/bin/trivy image --severity HIGH,CRITICAL --no-progress "$image"; done < /listimages.txt'
 Build Image:
   stage: build
   tags:
@@ -52,7 +51,7 @@ Build Image:
     - cd $CI_PROJECT_DIR/shoeshop
     - echo "Building Docker image"
     - $appBuildScript
-    - docker run --rm  $registry/aquasec/trivy:latest image --severity CRITICAL,HIGH $AppImage:$AppVersion
+    - docker run --rm  -v $CI_PROJECT_DIR/trivy-cache:/root/.cache/trivy $registry/aquasec/trivy:latest image --severity CRITICAL,HIGH $AppImage:$AppVersion
 Push Image:
   stage: push
   tags:
@@ -112,7 +111,7 @@ Release Version:
 
     - echo "Running security scan on base images"
     
-    - docker run --rm -v /var/run/docker.sock:/var/run/docker.sock $registry/aquasec/trivy:latest image --severity CRITICAL,HIGH $AppImage:$AppVersion
+    - docker run --rm -v $CI_PROJECT_DIR/trivy-cache:/root/.cache/trivy $registry/aquasec/trivy:latest image --severity CRITICAL,HIGH $AppImage:$AppVersion
     
     - echo "Pushing Docker image to registry"
     - docker tag $AppImage:$AppVersion 10.6.18.16:5000/$AppImage:$AppVersion
