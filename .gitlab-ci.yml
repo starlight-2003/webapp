@@ -30,16 +30,18 @@ Sercurity Detection Source code:
     - node116
   script:
     - echo "Running security scan on source code"
-    # - docker run --rm -v $CI_PROJECT_DIR/trivy-cache:/root/.cache/trivy $registry/aquasec/trivy image --download-db-only
+    - rm -rf $CI_PROJECT_DIR/trivy-cache/*
+    - docker run --rm -v $CI_PROJECT_DIR/trivy-cache:/root/.cache/trivy $registry/aquasec/trivy:latest image --download-db-only
+
     # - docker run --rm  -v $CI_PROJECT_DIR/shoeshop:/app -v $CI_PROJECT_DIR/trivy-cache:/root/.cache/trivy $registry/aquasec/trivy fs /app --scanners vuln,secret,misconfig --no-progress --skip-dirs .git,vendor --skip-db-update
-    - docker run --rm -v $CI_PROJECT_DIR/shoeshop:/app -v $CI_PROJECT_DIR/trivy-cache:/root/.cache/trivy $registry/aquasec/trivy fs /app --scanners vuln,secret,misconfig  --no-progress --skip-dirs .git,vendor --skip-db-update
+    - docker run --rm -v $CI_PROJECT_DIR/shoeshop:/app -v $CI_PROJECT_DIR/trivy-cache:/root/.cache/trivy $registry/aquasec/trivy:latest fs /app --scanners vuln,secret,config  --no-progress --skip-dirs .git,vendor --skip-db-update
 Sercuity Detection - Scan Base Images:
   stage: Security-Base-Images
   tags:
     - node116
   script:
     - echo "Running security scan on base images"
-    - docker run --rm -v $(pwd)/listimages.txt:/listimages.txt -v $CI_PROJECT_DIR/trivy-cache:/root/.cache/trivy  --entrypoint sh $registry/aquasec/trivy -c 'while read image; do /usr/local/bin/trivy image --severity HIGH,CRITICAL --no-progress "$image"; done < /listimages.txt'
+    - docker run --rm -v $(pwd)/listimages.txt:/listimages.txt -v $CI_PROJECT_DIR/trivy-cache:/root/.cache/trivy  --entrypoint sh $registry/aquasec/trivy -c 'while read image; do /usr/local/bin/trivy image --severity HIGH,CRITICAL --no-progress --skip-db-update "$image"; done < /listimages.txt'
 Build Image:
   stage: build
   tags:
@@ -52,7 +54,7 @@ Build Image:
     - cd $CI_PROJECT_DIR/shoeshop
     - echo "Building Docker image"
     - $appBuildScript
-    - docker run --rm  -v $CI_PROJECT_DIR/trivy-cache:/root/.cache/trivy $registry/aquasec/trivy image --severity CRITICAL,HIGH $AppImage:$AppVersion
+    - docker run --rm  -v $CI_PROJECT_DIR/trivy-cache:/root/.cache/trivy $registry/aquasec/trivy image --severity CRITICAL,HIGH --skip-db-update $AppImage:$AppVersion
 Push Image:
   stage: push
   tags:
@@ -112,7 +114,7 @@ Release Version:
 
     - echo "Running security scan on base images"
     
-    - docker run --rm -v $CI_PROJECT_DIR/trivy-cache:/root/.cache/trivy $registry/aquasec/trivy image --severity CRITICAL,HIGH $AppImage:$AppVersion
+    - docker run --rm -v $CI_PROJECT_DIR/trivy-cache:/root/.cache/trivy $registry/aquasec/trivy image --severity CRITICAL,HIGH --skip-db-update $AppImage:$AppVersion
     
     - echo "Pushing Docker image to registry"
     - docker tag $AppImage:$AppVersion $registry/$AppImage:$AppVersion
