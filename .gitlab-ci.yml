@@ -64,6 +64,8 @@ Build Image:
     - $appBuildScript
     #- docker run --rm  -v $CI_PROJECT_DIR/trivy-cache:/root/.cache/trivy $registry/aquasec/trivy image --severity CRITICAL,HIGH --skip-db-update $AppImage:$AppVersion
     - trivy image --severity CRITICAL,HIGH --skip-db-update $AppImage:$AppVersion
+  when: manual
+  manual_confirmation: "Are you sure you want to build the image?"
 Push Image:
   stage: push
   tags:
@@ -106,7 +108,6 @@ UAT - Manual testing:
   script:
     - echo "Running UAT tests"
   when: manual
-  manual_confirmation: "Ready for User Acceptance Testing?"
 Release Version:
   stage: Release
   tags:
