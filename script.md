@@ -19,13 +19,24 @@ Bảo trì,
  - mô phỏng môi trường production. nhằm kiểm tra và đánh giá ứng dụng
  - mô phỏng triển khai trên nhiều server
 => đảm bảo các tính năng mới, bản sửa lỗi hoặc cập nhật không gây lỗi khi đưa lên production
-# question for multi-version staging:
- - `máy chủ: phiên bản mới có hoạt động trên máy chủ không`
- - `mã nguồn: liệu rằng các mã nguồn mới có hoạt động không? có quay lại phiên bản cũ được không`
- - `quy trình: quy trình triển khai có hoạt động không?`
- - `giám sát: giám sát còn hoạt động không? có cần điều chỉnh đựa trên mã nguồn mới không?`
- - `phần mềm: ứng dụng có hoạt động như mong đợi hay không?`
+# multi-version staging: blue/green
+## mục đích:
+  1. triển khai với Zero-Downtime
+  2. giảm thiểu Downtime cho bảo trì
+  3. có thể Rollback tới phiên bản khác
+
+## file cấu hình nginx: là gì? tại sao? hoạt động thế nào? làm sao?
+  - giao tiếp với backend thông qua cấu hình: HTTP
+  - kết nối thông qua cổng: 8080, 8081
+  - request truy cập -> gửi request tới backend -> thông qua tên container backend và cổng (hoặc ip của máy triển khai)
+
+=> thiết lập thành 2 server với /Blue /Green
+## cách triển khai Blue/Green bằng Nginx: 
+  - tạo image ứng dụng
+  - thiết lập kết nối tới đúng nginx
+  - 
 # Question for monitor
+
 # Question for rollback
 
 # xác định Logic Staging: mô phỏng Production -> quy trình hoạt động của ứng dụng
@@ -47,7 +58,7 @@ Bảo trì,
     - docker registry: 10.6.18.16
     - 
 ## 2. Làm những gì để triển khai ứng dụng? Ứng dụng triển khai thế nào ? Ứng dụng cần yêu cầu gì để chạy ?
-version 1: triển khai ứng dụng
+### version 1: triển khai ứng dụng
   - triển khai database
     - Daemon Service
   - Build ứng dụng và Lưu trữ trên Registry
@@ -64,7 +75,7 @@ version 1: triển khai ứng dụng
     - gửi thông báo 
     - triển khai lại từ đầu tới cuối => build, bảo mật và lưu trữ
 
-Version 2: tích hợp kiểm thử và bảo mật
+### Version 2: tích hợp kiểm thử và bảo mật
   - Scan bảo mật: tích hợp trivy
     - Scan mã nguồn: vuln; config; secret
     - Scan công cụ: maven; openjdk; nginx; grafana/k6; aquasec/trivy;....
@@ -85,8 +96,31 @@ Version 2: tích hợp kiểm thử và bảo mật
     - gửi thông báo 
     - triển khai lại từ đầu tới cuối => build, bảo mật và lưu trữ
 
-Version 3: chiến lược triển khai canary
-### life circle of deploy application:
+### Version 3: chiến lược triển khai blue/green hoặc canary
+  - Scan bảo mật: tích hợp trivy
+    - Scan mã nguồn: vuln; config; secret
+    - Scan công cụ: maven; openjdk; nginx; grafana/k6; aquasec/trivy;....
+  - Build ứng dụng: dùng docker
+    - chỉnh sửa các file config => Các kết nối, Secret, ....
+    - biên dịch ứng dụng => dùng Dockerfile => tạo image
+    - Scan image vừa được tạo
+  - Lưu trữ trên Registry:
+    - gắn lại tag mới cho image
+    - đẩy image lên => registry 10.6.18.16:5000/
+  - triển khai ứng dụng: tạo container
+    - triển khai container => image được build
+    - triển khai frontend => nginx
+  - kiểm thử theo kịch bản
+    - kiểm thử load performance => file k6_script.js
+    - kiểm thử thủ công => thông báo và chờ xác nhận
+  - thông báo và xác nhận phiên bản phát hành: 
+    - xác định rõ phiên bản mới
+    - triển khai phiên bản mới lên Blue environment
+    - Test phiên bản: các kịch bản kiểm thử
+    - chuyển đổi phiên bản triển khai: DNS switching, rolling update, 
+      - Blue environment thành phiên bản phát hành
+      - Green environment thành phiên bản nội bộ 
+### full life circle of deploy application:
 ** => `BackUp` => `Build` > `Stop App` => `Run App` => `Start new round` => `Check` => `CI/CD` =>**
 
 ## 3. Thứ tự những gì? Tích hợp thế nào ? 
@@ -117,7 +151,7 @@ Version 3: chiến lược triển khai canary
   - **triển khai ứng dụng**
     - tạo container với image đã tạo
     - triển khai frontend => nginx
-  - **thông báo và xác nhận phiên bản hoạt động**
+  - **thông báo và xác nhận phát hành phiên bản**
     - gửi thông báo
 
 ### Version 2: triển khai, kiểm thử và bảo mật
@@ -161,7 +195,7 @@ Version 3: chiến lược triển khai canary
       - chạy file -> mô phỏng lượt truy cập
     - UAT: kiểm thử thủ công
       - gửi thông báo đến ứng dụng
-  - **thông báo và xác nhận phiên bản hoạt động**
+  - **thông báo và xác nhận phát hành phiên bản**
     - gửi thông báo 
     - triển khai lại từ đầu tới cuối => `Build`, `kiểm thử`, `Lưu trữ`
 
@@ -284,21 +318,10 @@ Version 1: triển khai ứng dụng cơ bản
         script:
           - echo "Deployment application completed. Active version:${AppVersion}" -->
 
-Version 2:
-<!-- variables:
-      DB_HOST: "10.6.5.116"
-      AppImage: "shoeshop"
-      AppVersion: "1.0.0"
-      frontendName: "nginx"
-      CICD_Network: "CICD_Network"
-      frontend_http_Port: "80"
-      frontend_https_Port: "443"
-      appBuildScript: "docker build -t $AppImage:$AppVersion -f Dockerfile ."
-      appRunScript: "docker run -d --name $AppImage-$AppVersion --restart always -p 8080 --network $CICD_Network $AppImage:$AppVersion"
-      frontendRunScript: "docker run -d --name $frontendName --restart always -p $frontend_http_Port:80 -p $frontend_https_Port:443 -v $CI_PROJECT_DIR/nginx/conf:/etc/nginx/conf.d:ro --network $CICD_Network 10.6.18.16:5000/nginx"
-    workflow:
+Version 2: tích hợp trivy và k6
+<!-- workflow:
       rules: 
-        - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "staging" && $GITLAB_USER_LOGIN == "test"'
+        - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "staging"' # && $GITLAB_USER_LOGIN == "test"'
           when: always
         - when: never
 
@@ -308,14 +331,24 @@ Version 2:
         - node116
       script:
         - echo "Running security scan on source code"
-        - docker run --rm -v $CI_PROJECT_DIR/shoeshop:/app -v $HOME/.cache:/root/.cache $registry/aquasec/trivy:latest fs /app --scanners vuln,secret,config  --no-progress --skip-dirs .git,vendor
+        - rm -rf $CI_PROJECT_DIR/trivy-cache/*
+        #- docker run --rm -v $CI_PROJECT_DIR/trivy-cache:/root/.cache/trivy $registry/aquasec/trivy:latest image --download-db-only
+        #- docker run --rm  -v $CI_PROJECT_DIR/shoeshop:/app -v $CI_PROJECT_DIR/trivy-cache:/root/.cache/trivy $registry/aquasec/trivy fs /app --scanners vuln,secret,misconfig --no-progress --skip-dirs .git,vendor --skip-db-update
+        #- docker run --rm -v $CI_PROJECT_DIR/shoeshop:/app -v $CI_PROJECT_DIR/trivy-cache:/root/.cache/trivy $registry/aquasec/trivy fs /app --scanners vuln,secret,config  --no-progress --skip-dirs .git,vendor --skip-db-update
+        - trivy fs $CI_PROJECT_DIR/shoeshop --scanners vuln,secret,misconfig --no-progress --skip-dirs .git,vendor
+
     Sercuity Detection - Scan Base Images:
-      stage: Security
+      stage: Security-Base-Images
       tags:
-        - node116
+        - node116 
       script:
         - echo "Running security scan on base images"
-        - docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v $HOME/.cache:/root/.cache -v $(pwd)/listimages.txt:/listimages.txt --entrypoint sh $registry/aquasec/trivy:latest -c 'while read image; do /usr/local/bin/trivy image --severity HIGH,CRITICAL --no-progress "$image"; done < /listimages.txt'
+        #- docker run --rm -v $(pwd)/listimages.txt:/listimages.txt -v $CI_PROJECT_DIR/trivy-cache:/root/.cache/trivy  --entrypoint sh $registry/aquasec/trivy -c 'while read image; do /usr/local/bin/trivy image --severity HIGH,CRITICAL --no-progress --skip-db-update "$image"; done < /listimages.txt'
+        - |
+          while IFS= read -r image || [ -n "$image"]; do
+            echo "Scanning image: $registry/$image"
+            trivy image --severity HIGH,CRITICAL --no-progress --skip-db-update "$registry/$image"
+          done < $CI_PROJECT_DIR/listimages.txt
     Build Image:
       stage: build
       tags:
@@ -328,16 +361,16 @@ Version 2:
         - cd $CI_PROJECT_DIR/shoeshop
         - echo "Building Docker image"
         - $appBuildScript
-        - docker run --rm -v /var/run/docker.sock:/var/run/docker.sock $registry/aquasec/trivy:latest image --severity CRITICAL,HIGH $AppImage:$AppVersion
-        - cd ..
+        #- docker run --rm  -v $CI_PROJECT_DIR/trivy-cache:/root/.cache/trivy $registry/aquasec/trivy image --severity CRITICAL,HIGH --skip-db-update $AppImage:$AppVersion
+        - trivy image --severity CRITICAL,HIGH --skip-db-update $AppImage:$AppVersion
     Push Image:
       stage: push
       tags:
         - node116
       script:
         - echo "Pushing Docker image to registry"
-        - docker tag $AppImage:$AppVersion 10.6.18.16:5000/$AppImage:$AppVersion
-        - docker push 10.6.18.16:5000/$AppImage:$AppVersion
+        - docker tag $AppImage:$AppVersion $registry/$AppImage:$AppVersion
+        - docker push $registry/$AppImage:$AppVersion
       needs:
         - Build Image
     Deploy Application:
@@ -356,18 +389,22 @@ Version 2:
       manual_confirmation: "Are you sure you want to deploy the application?"
     DAST - Auto performance test:
       stage: DAST
+      dependencies:
+        - Deploy Application
       tags:
         - node116
       script:
         - echo "Running DAST scan"
-        - docker run --rm  -i $registry/grafana/k6:latest run - < $CI_PROJECT_DIR/k6.js
+        - sed -i "s/APP/$AppImage/g" $CI_PROJECT_DIR/k6_script.js
+        - docker run --rm  -i $registry/grafana/k6:latest run - < $CI_PROJECT_DIR/k6_script.js
+      needs:
+        - Deploy Application
     UAT - Manual testing:
       stage: UAT
       tags:
         - node116
       script:
         - echo "Running UAT tests"
-        - curl -s -X POST "https://api.telegram.org/bot$TOKEN_BOTFATHER" -d "chat_id=$CHAT_ID&text="Load performance Testing is done ready for UAT" | sed 's/"/\\"/g')"
       when: manual
     Release Version:
       stage: Notify
@@ -376,7 +413,6 @@ Version 2:
       script:
         - echo "Deployment application completed. Active version:${AppVersion}"
         - echo "Building images for Production..."
-
         - sed -i "s/DB_HOST/$DB_HOST/g" $CI_PROJECT_DIR/shoeshop/src/main/resources/application.properties
         - sed -i "s/DB_USER/$dbUser/g" $CI_PROJECT_DIR/shoeshop/src/main/resources/application.properties
         - sed -i "s/DB_PASS/$dbPass/g" $CI_PROJECT_DIR/shoeshop/src/main/resources/application.properties
@@ -386,11 +422,12 @@ Version 2:
         - $appBuildScript
 
         - echo "Running security scan on base images"
-        - docker run --rm -v /var/run/docker.sock:/var/run/docker.sock $registry/aquasec/trivy:latest image --severity CRITICAL,HIGH $AppImage:$AppVersion
-        
+        #- docker run --rm -v $CI_PROJECT_DIR/trivy-cache:/root/.cache/trivy $registry/aquasec/trivy image --severity CRITICAL,HIGH --skip-db-update $AppImage:$AppVersion
+        - trivy image --severity CRITICAL,HIGH --skip-db-update $AppImage:$AppVersion
+
         - echo "Pushing Docker image to registry"
-        - docker tag $AppImage:$AppVersion 10.6.18.16:5000/$AppImage:$AppVersion
-        - docker push 10.6.18.16:5000/$AppImage:$AppVersion
+        - docker tag $AppImage:$AppVersion $registry/$AppImage:$AppVersion
+        - docker push $registry/$AppImage:$AppVersion
       when: manual
       manual_confirmation: "Are you sure you want to release the version:$AppVersion"
       allow_failure: true -->
