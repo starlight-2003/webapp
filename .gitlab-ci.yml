@@ -87,7 +87,7 @@ Deploy Application:
     - sed -i "s/APP/$AppImage-$AppVersion/g" $CI_PROJECT_DIR/nginx/conf/default.conf
     - docker rm -f $frontendName
     - $frontendRunScript
-    - docker stop $(docker ps --format "{{.ID}}\t{{.Ports}}" | grep "$Old_Port->" | awk '{print $1}')
+    - docker stop $(docker ps --format "{{.ID}}\t{{.Ports}}" | grep "$Old_Port->" | awk '{print $1}') || true
   when: manual
   manual_confirmation: "Are you sure you want to deploy the application?"
 DAST - Auto performance test:
