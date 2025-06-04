@@ -10,7 +10,6 @@ stages:
 variables:
   DB_HOST: "10.6.5.116"
   AppImage: "shoeshop"
-  AppVersion: "1.0.0"
   frontendName: "nginx"
   CICD_Network: "CICD_Network"
   frontend_http_Port: "80"
