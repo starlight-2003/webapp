@@ -14,8 +14,8 @@ variables:
   CICD_Network: "CICD_Network"
   frontend_http_Port: "80"
   frontend_https_Port: "443"
-  New_Port: "8080"
-  Old_Port: "8081"
+  New_Port: "8081"
+  Old_Port: "8080"
   appBuildScript: "docker build -t $AppImage:$AppVersion -f Dockerfile ."
   appRunScript: "docker run -d --name $AppImage-$AppVersion --hostname $AppImage-$AppVersion --restart always -p $New_Port:8080 --network $CICD_Network $AppImage:$AppVersion"
   frontendRunScript: "docker run -d --name $frontendName --restart always -p $frontend_http_Port:80 -p $frontend_https_Port:443 -v $CI_PROJECT_DIR/nginx/conf:/etc/nginx/conf.d:ro --network $CICD_Network $registry/nginx"
@@ -85,6 +85,7 @@ Deploy Application:
     - $appRunScript
     - cd ..
     - sed -i "s/APP/$AppImage-$AppVersion/g" $CI_PROJECT_DIR/nginx/conf/default.conf
+    - sed -i "s/Port/$New_Port/g" $CI_PROJECT_DIR/nginx/conf/default.conf
     - docker rm -f $frontendName
     - $frontendRunScript
     - docker stop $(docker ps --format "{{.ID}}\t{{.Ports}}" | grep "$Old_Port->" | awk '{print $1}') || true
@@ -99,6 +100,7 @@ DAST - Auto performance test:
   script:
     - echo "Running DAST scan"
     - sed -i "s/APP/$AppImage/g" $CI_PROJECT_DIR/k6_script.js
+    - sed -i "s/Port/$New_Port/g" $CI_PROJECT_DIR/k6_script.js
     - docker run --rm  -i $registry/grafana/k6:latest run - < $CI_PROJECT_DIR/k6_script.js
   needs:
     - Deploy Application
