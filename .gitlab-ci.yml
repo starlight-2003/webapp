@@ -75,7 +75,7 @@ Deploy Application:
   script:
     - echo "Deploying application to server"
     - $appRunScript
-    - sed -i "s|APP|$AppImage-$CI_COMMIT_MESSAGE/g" $CI_PROJECT_DIR/nginx/conf/default.conf
+    - sed -i "s/APP/$AppImage-$CI_COMMIT_MESSAGE/g" $CI_PROJECT_DIR/nginx/conf/default.conf
     - docker rm -f $frontendName
     - $frontendRunScript
     - CONTAINER_NAME="$AppImage-$CI_COMMIT_MESSAGE"
