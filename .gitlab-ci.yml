@@ -74,7 +74,7 @@ Deploy Application:
     - node116
   script:
     - echo "Deploying application to server"
-    - CONTAINER_NAME="$AppImage-$(echo $CI_COMMIT_MESSAGE | tr -d '\n')
+    - CONTAINER_NAME="$AppImage-$CI_COMMIT_MESSAGE"
     - sed -i "s/APP/$AppImage-$(echo $CI_COMMIT_MESSAGE | tr -d '\n')/g" $CI_PROJECT_DIR/nginx/conf/default.conf
     - docker rm -f $frontendName
     - $frontendRunScript
