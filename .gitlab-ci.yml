@@ -52,7 +52,7 @@ Build Image:
   tags:
     - node116
   script:
-    - export AppVersion=$(echo "$CI_COMMIT_MESSAGE" | tr -d '\n' | tr -d '\r' | tr ' ' '_')
+    - AppVersion=$(echo "$AppVersion" | tr -d '\n\r' | xargs)
     - sed -i "s/DB_HOST/$DB_HOST/g" $CI_PROJECT_DIR/shoeshop/src/main/resources/application.properties
     - sed -i "s/DB_USER/$dbUser/g" $CI_PROJECT_DIR/shoeshop/src/main/resources/application.properties
     - sed -i "s/DB_PASS/$dbPass/g" $CI_PROJECT_DIR/shoeshop/src/main/resources/application.properties
@@ -74,7 +74,7 @@ Deploy Application:
   tags:
     - node116
   script:
-    - export AppVersion=$(echo "$CI_COMMIT_MESSAGE" | tr -d '\n' | tr -d '\r' | tr ' ' '_')
+    - AppVersion=$(echo "$AppVersion" | tr -d '\n\r' | xargs)
     - echo "Deploying application to server"
     - $appRunScript
     - sed -i "s/APP/$AppImage-$AppVersion/g" $CI_PROJECT_DIR/nginx/conf/default.conf
