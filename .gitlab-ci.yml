@@ -14,7 +14,7 @@ variables:
   frontend_http_Port: "80"
   frontend_https_Port: "443"
   appBuildScript: "docker build -t $AppImage:$CI_COMMIT_MESSAGE -f Dockerfile ."
-  appRunScript: "docker run -d --name $AppImage-$CI_COMMIT_MESSAGE --restart always -p 8080:8080 --network $CICD_Network $AppImage:$CI_COMMIT_MESSAGE"
+  appRunScript: "docker run -d --name $AppImage-$CI_COMMIT_MESSAGE --restart always -p 8080 --network $CICD_Network $AppImage:$CI_COMMIT_MESSAGE"
   frontendRunScript: "docker run -d --name $frontendName --restart always -p $frontend_http_Port:80 -p $frontend_https_Port:443 -v $CI_PROJECT_DIR/nginx/conf:/etc/nginx/conf.d:ro --network $CICD_Network $registry/nginx"
 
 workflow:
