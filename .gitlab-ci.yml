@@ -79,10 +79,8 @@ Deploy Application:
     - sed -i "s/APP/$AppImage-$AppVersion/g" $CI_PROJECT_DIR/nginx/conf/default.conf
     - docker rm -f $frontendName
     - $frontendRunScript
-    - echo "$AppVersion"
-    - docker ps -a --format '{{.Names}}' | grep '^shoeshop-'
-    - echo $(docker ps -a --format '{{.Names}}' | grep '^shoeshop-' | grep -v "^$AppName-$AppVersion$")
-    #- docker rm -f $(docker ps -a --format '{{.Names}}' | grep '^shoeshop-' | grep -v "^$AppName-$AppVersion$")
+
+    - docker rm -f $(docker ps -a --format '{{.Names}}' | grep '^shoeshop-' | grep -v "^$AppImage-$AppVersion$")
 
   # when: manual
   # manual_confirmation: "Are you sure you want to deploy the application?"
