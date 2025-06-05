@@ -78,6 +78,7 @@ Deploy Application:
     - sed -i "s/APP/$AppImage-$(echo $CI_COMMIT_MESSAGE | tr -d '\n')/g" $CI_PROJECT_DIR/nginx/conf/default.conf
     - docker rm -f $frontendName
     - $frontendRunScript
+    - echo "CONTAINER_NAME=$CONTAINER_NAME"
     - |
       echo "stop other container except $AppImage-$CI_COMMIT_MESSAGE"
       for c in $(docker ps -a --format '{{.Names}}' | grep '^shoeshop-' | grep -v "^${CONTAINER_NAME}$"); do
