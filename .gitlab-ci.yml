@@ -9,7 +9,7 @@ stages:
 variables:
   DB_HOST: "10.6.5.116"
   AppImage: "shoeshop"
-  AppVersion: $(echo $CI_COMMIT_MESSAGE | tr -d '\n')
+  AppVersion: "$CI_COMMIT_MESSAGE"
   frontendName: "nginx"
   CICD_Network: "CICD_Network"
   frontend_http_Port: "80"
