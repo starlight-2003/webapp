@@ -9,7 +9,6 @@ stages:
 variables:
   DB_HOST: "10.6.5.116"
   AppImage: "shoeshop"
-  AppVersion: "$(echo $CI_COMMIT_MESSAGE | tr -d '\n' | tr -d '\r')"
   frontendName: "nginx"
   CICD_Network: "CICD_Network"
   frontend_http_Port: "80"
@@ -53,6 +52,7 @@ Build Image:
   tags:
     - node116
   script:
+    - export AppVersion=$(echo "$CI_COMMIT_MESSAGE" | tr -d '\n' | tr -d '\r' | tr ' ' '_')
     - sed -i "s/DB_HOST/$DB_HOST/g" $CI_PROJECT_DIR/shoeshop/src/main/resources/application.properties
     - sed -i "s/DB_USER/$dbUser/g" $CI_PROJECT_DIR/shoeshop/src/main/resources/application.properties
     - sed -i "s/DB_PASS/$dbPass/g" $CI_PROJECT_DIR/shoeshop/src/main/resources/application.properties
@@ -74,9 +74,10 @@ Deploy Application:
   tags:
     - node116
   script:
+    - export AppVersion=$(echo "$CI_COMMIT_MESSAGE" | tr -d '\n' | tr -d '\r' | tr ' ' '_')
     - echo "Deploying application to server"
     - $appRunScript
-    - sed -i "s/APP/$AppImage-$(echo $AppVersion | tr -d '\n')/g" $CI_PROJECT_DIR/nginx/conf/default.conf
+    - sed -i "s/APP/$AppImage-$AppVersion/g" $CI_PROJECT_DIR/nginx/conf/default.conf
     - docker rm -f $frontendName
     - $frontendRunScript
     - echo "$AppVersion"
@@ -110,6 +111,7 @@ Release Version:
   tags:
     - node116
   script:
+    - export AppVersion=$(echo "$CI_COMMIT_MESSAGE" | tr -d '\n' | tr -d '\r' | tr ' ' '_')
     - echo "Deployment application completed. Active version:$AppVersion"
     - trivy fs $CI_PROJECT_DIR/shoeshop --scanners vuln,secret,misconfig --no-progress --skip-dirs .git,vendor
     - echo "Building images for Production..."
