@@ -59,6 +59,8 @@ Build Image:
     - sed -i "s/shoeshop/$Database_Name/g" $CI_PROJECT_DIR/shoeshop/src/main/resources/application.properties
     - cd $CI_PROJECT_DIR/shoeshop
     - echo "Building Docker image"
+    - echo "AppVersion:$AppVersion"
+    - echo "appBuildScript:$appBuildScript"
     - $appBuildScript
     #- docker run --rm  -v $CI_PROJECT_DIR/trivy-cache:/root/.cache/trivy $registry/aquasec/trivy image --severity CRITICAL,HIGH --skip-db-update $AppImage:$AppVersion
     - trivy image --severity CRITICAL,HIGH --skip-db-update $AppImage:$AppVersion
