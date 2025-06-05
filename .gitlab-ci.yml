@@ -9,7 +9,7 @@ stages:
 variables:
   DB_HOST: "10.6.5.116"
   AppImage: "shoeshop"
-  AppVersion: "$CI_COMMIT_MESSAGE"
+  AppVersion: "$(echo $CI_COMMIT_MESSAGE | tr -d '\n' | tr -d '\r')"
   frontendName: "nginx"
   CICD_Network: "CICD_Network"
   frontend_http_Port: "80"
@@ -75,12 +75,13 @@ Deploy Application:
     - node116
   script:
     - echo "Deploying application to server"
+    - $appRunScript
     - sed -i "s/APP/$AppImage-$(echo $AppVersion | tr -d '\n')/g" $CI_PROJECT_DIR/nginx/conf/default.conf
     - docker rm -f $frontendName
     - $frontendRunScript
     - echo "$AppVersion"
     - docker ps -a --format '{{.Names}}' | grep '^shoeshop-'
-    - docker rm -f $(docker ps -a --format '{{.Names}}' | grep '^shoeshop-' | grep -v "^shoeshop-$AppVersion$")
+    - docker rm -f $(docker ps -a --format '{{.Names}}' | grep '^shoeshop-' | grep -v "^$AppName-$AppVersion$")
 
   # when: manual
   # manual_confirmation: "Are you sure you want to deploy the application?"
