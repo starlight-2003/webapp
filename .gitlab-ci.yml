@@ -81,7 +81,8 @@ Deploy Application:
     - $frontendRunScript
     - echo "$AppVersion"
     - docker ps -a --format '{{.Names}}' | grep '^shoeshop-'
-    - docker rm -f $(docker ps -a --format '{{.Names}}' | grep '^shoeshop-' | grep -v "^$AppName-$AppVersion$")
+    - echo $(docker ps -a --format '{{.Names}}' | grep '^shoeshop-' | grep -v "^$AppName-$AppVersion$")
+    #- docker rm -f $(docker ps -a --format '{{.Names}}' | grep '^shoeshop-' | grep -v "^$AppName-$AppVersion$")
 
   # when: manual
   # manual_confirmation: "Are you sure you want to deploy the application?"
