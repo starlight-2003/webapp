@@ -77,7 +77,10 @@ Deploy Application:
     - sed -i "s/APP/$AppImage-$(echo $CI_COMMIT_MESSAGE | tr -d '\n')/g" $CI_PROJECT_DIR/nginx/conf/default.conf
     - docker rm -f $frontendName
     - $frontendRunScript
-    - docker rm -f $(docker ps -a --format '{{.Names}}' | grep '^shoeshop-' | grep -v "^shoeshop-$CI_COMMIT_MESSAGE$")
+    - echo "$CI_COMMIT_MESSAGE"
+    - docker ps -a --format '{{.Names}}' | grep '^shoeshop-'
+    - docker ps -a --format '{{.Names}}' | grep '^shoeshop-' | grep -v "^shoeshop-$CI_COMMIT_MESSAGE$"
+
   # when: manual
   # manual_confirmation: "Are you sure you want to deploy the application?"
 DAST - Auto performance test:
