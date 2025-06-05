@@ -2,7 +2,6 @@ stages:
   - Security
   - Security-Base-Images
   - build
-  - push
   - deploy
   - DAST
   - UAT
@@ -14,10 +13,8 @@ variables:
   CICD_Network: "CICD_Network"
   frontend_http_Port: "80"
   frontend_https_Port: "443"
-  New_Port: "8080"
-  Old_Port: "8081"
-  appBuildScript: "docker build -t $AppImage:$AppVersion -f Dockerfile ."
-  appRunScript: "docker run -d --name $AppImage-$AppVersion --restart always -p $New_Port:8080 --network $CICD_Network $AppImage:$AppVersion"
+  appBuildScript: "docker build -t $AppImage:$CI_COMMIT_MESSAGE -f Dockerfile ."
+  appRunScript: "docker run -d --name $AppImage-$CI_COMMIT_MESSAGE --restart always -p 8080:8080 --network $CICD_Network $AppImage:$CI_COMMIT_MESSAGE"
   frontendRunScript: "docker run -d --name $frontendName --restart always -p $frontend_http_Port:80 -p $frontend_https_Port:443 -v $CI_PROJECT_DIR/nginx/conf:/etc/nginx/conf.d:ro --network $CICD_Network $registry/nginx"
 
 workflow:
@@ -41,7 +38,7 @@ Security Detection Source code:
 Security Detection - Scan Base Images:
   stage: Security-Base-Images
   tags:
-    - node116 
+    - node116
   script:
     - echo "Running security scan on base images"
     #- docker run --rm -v $(pwd)/listimages.txt:/listimages.txt -v $CI_PROJECT_DIR/trivy-cache:/root/.cache/trivy  --entrypoint sh $registry/aquasec/trivy -c 'while read image; do /usr/local/bin/trivy image --severity HIGH,CRITICAL --no-progress --skip-db-update "$image"; done < /listimages.txt'
@@ -63,19 +60,14 @@ Build Image:
     - echo "Building Docker image"
     - $appBuildScript
     #- docker run --rm  -v $CI_PROJECT_DIR/trivy-cache:/root/.cache/trivy $registry/aquasec/trivy image --severity CRITICAL,HIGH --skip-db-update $AppImage:$AppVersion
-    - trivy image --severity CRITICAL,HIGH --skip-db-update $AppImage:$AppVersion
+    - trivy image --severity CRITICAL,HIGH --skip-db-update $AppImage:$CI_COMMIT_MESSAGE
+
+    - echo "Pushing Docker image to registry"
+    - docker tag $AppImage:$CI_COMMIT_MESSAGE $registry/$AppImage:$CI_COMMIT_MESSAGE
+    - docker push $registry/$AppImage:$CI_COMMIT_MESSAGE
   when: manual
   manual_confirmation: "Are you sure you want to build the image?"
-Push Image:
-  stage: push
-  tags:
-    - node116
-  script:
-    - echo "Pushing Docker image to registry"
-    - docker tag $AppImage:$AppVersion $registry/$AppImage:$AppVersion
-    - docker push $registry/$AppImage:$AppVersion
-  needs:
-    - Build Image
+
 Deploy Application:
   stage: deploy
   tags:
@@ -83,12 +75,16 @@ Deploy Application:
   script:
     - echo "Deploying application to server"
     - $appRunScript
-    - cd ..
-    - sed -i "s/APP/$AppImage-$AppVersion/g" $CI_PROJECT_DIR/nginx/conf/default.conf
-    - sed -i "s/Port/$New_Port/g" $CI_PROJECT_DIR/nginx/conf/default.conf
+    - sed -i "s/APP/$AppImage-$CI_COMMIT_MESSAGE/g" $CI_PROJECT_DIR/nginx/conf/default.conf
     - docker rm -f $frontendName
     - $frontendRunScript
-    - docker rm -f $(docker ps --format "{{.ID}}\t{{.Ports}}" | grep "$Old_Port->" | awk '{print $1}') || true
+    - CONTAINER_NAME="$AppImage-$CI_COMMIT_MESSAGE"
+    - |
+      echo "stop other container except $AppImage-$CI_COMMIT_MESSAGE"
+      for c in $(docker ps -a --format '{{.Names}}' | grep '^shoeshop-' | grep -v "^${CONTAINER_NAME}$"); do
+        echo "Removing $c"
+        docker rm -f "$c"
+      done
   when: manual
   manual_confirmation: "Are you sure you want to deploy the application?"
 DAST - Auto performance test:
@@ -116,7 +112,8 @@ Release Version:
   tags:
     - node116
   script:
-    - echo "Deployment application completed. Active version:${AppVersion}"
+    - echo "Deployment application completed. Active version:$CI_COMMIT_MESSAGE"
+    - trivy fs $CI_PROJECT_DIR/shoeshop --scanners vuln,secret,misconfig --no-progress --skip-dirs .git,vendor
     - echo "Building images for Production..."
     - sed -i "s/DB_HOST/$DB_HOST/g" $CI_PROJECT_DIR/shoeshop/src/main/resources/application.properties
     - sed -i "s/DB_USER/$dbUser/g" $CI_PROJECT_DIR/shoeshop/src/main/resources/application.properties
@@ -128,13 +125,13 @@ Release Version:
 
     - echo "Running security scan on base images"
     #- docker run --rm -v $CI_PROJECT_DIR/trivy-cache:/root/.cache/trivy $registry/aquasec/trivy image --severity CRITICAL,HIGH --skip-db-update $AppImage:$AppVersion
-    - trivy image --severity CRITICAL,HIGH --skip-db-update $AppImage:$AppVersion
+    - trivy image --severity CRITICAL,HIGH --skip-db-update $AppImage:$CI_COMMIT_MESSAGE
 
     - echo "Pushing Docker image to registry"
-    - docker tag $AppImage:$AppVersion $registry/$AppImage:$AppVersion
-    - docker push $registry/$AppImage:$AppVersion
+    - docker tag $AppImage:$CI_COMMIT_MESSAGE $registry/$AppImage:$CI_COMMIT_MESSAGE
+    - docker push $registry/$AppImage:$CI_COMMIT_MESSAGE
   when: manual
-  manual_confirmation: "Are you sure you want to release the version:1.0.0?"
+  manual_confirmation: "Are you sure you want to release the version?"
   allow_failure: true
 
 
