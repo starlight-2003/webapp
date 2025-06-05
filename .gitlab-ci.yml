@@ -13,8 +13,8 @@ variables:
   CICD_Network: "CICD_Network"
   frontend_http_Port: "80"
   frontend_https_Port: "443"
-  appBuildScript: "docker build -t $AppImage:$AppVersion -f Dockerfile ."
-  appRunScript: "docker run -d --name $AppImage-$AppVersion --restart always -p 8080 --network $CICD_Network $AppImage:$AppVersion"
+  #appBuildScript: "docker build -t $AppImage:$AppVersion -f Dockerfile ."
+  #appRunScript: "docker run -d --name $AppImage-$AppVersion --restart always -p 8080 --network $CICD_Network $AppImage:$AppVersion"
   frontendRunScript: "docker run -d --name $frontendName --restart always -p $frontend_http_Port:80 -p $frontend_https_Port:443 -v $CI_PROJECT_DIR/nginx/conf:/etc/nginx/conf.d:ro --network $CICD_Network $registry/nginx"
 
 workflow:
@@ -58,10 +58,7 @@ Build Image:
     - sed -i "s/DB_PASS/$dbPass/g" $CI_PROJECT_DIR/shoeshop/src/main/resources/application.properties
     - sed -i "s/shoeshop/$Database_Name/g" $CI_PROJECT_DIR/shoeshop/src/main/resources/application.properties
     - cd $CI_PROJECT_DIR/shoeshop
-    - echo "Building Docker image"
-    - echo "AppVersion:$AppVersion"
-    - echo "appBuildScript:$appBuildScript"
-    - $appBuildScript
+    - docker build -t $AppImage:$AppVersion -f Dockerfile .
     #- docker run --rm  -v $CI_PROJECT_DIR/trivy-cache:/root/.cache/trivy $registry/aquasec/trivy image --severity CRITICAL,HIGH --skip-db-update $AppImage:$AppVersion
     - trivy image --severity CRITICAL,HIGH --skip-db-update $AppImage:$AppVersion
 
@@ -78,7 +75,7 @@ Deploy Application:
   script:
     - AppVersion=$(echo "$CI_COMMIT_MESSAGE" | tr -d '\n\r' | xargs)
     - echo "Deploying application to server"
-    - $appRunScript
+    - docker run -d --name $AppImage-$AppVersion --restart always -p 8080 --network $CICD_Network $AppImage:$AppVersion
     - sed -i "s/APP/$AppImage-$AppVersion/g" $CI_PROJECT_DIR/nginx/conf/default.conf
     - docker rm -f $frontendName
     - $frontendRunScript
