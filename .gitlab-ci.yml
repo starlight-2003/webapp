@@ -9,12 +9,13 @@ stages:
 variables:
   DB_HOST: "10.6.5.116"
   AppImage: "shoeshop"
+  AppVersion: $(echo $CI_COMMIT_MESSAGE | tr -d '\n')
   frontendName: "nginx"
   CICD_Network: "CICD_Network"
   frontend_http_Port: "80"
   frontend_https_Port: "443"
-  appBuildScript: "docker build -t $AppImage:$CI_COMMIT_MESSAGE -f Dockerfile ."
-  appRunScript: "docker run -d --name $AppImage-$CI_COMMIT_MESSAGE --restart always -p 8080 --network $CICD_Network $AppImage:$CI_COMMIT_MESSAGE"
+  appBuildScript: "docker build -t $AppImage:$AppVersion -f Dockerfile ."
+  appRunScript: "docker run -d --name $AppImage-$AppVersion --restart always -p 8080 --network $CICD_Network $AppImage:$AppVersion"
   frontendRunScript: "docker run -d --name $frontendName --restart always -p $frontend_http_Port:80 -p $frontend_https_Port:443 -v $CI_PROJECT_DIR/nginx/conf:/etc/nginx/conf.d:ro --network $CICD_Network $registry/nginx"
 
 workflow:
@@ -60,11 +61,11 @@ Build Image:
     - echo "Building Docker image"
     - $appBuildScript
     #- docker run --rm  -v $CI_PROJECT_DIR/trivy-cache:/root/.cache/trivy $registry/aquasec/trivy image --severity CRITICAL,HIGH --skip-db-update $AppImage:$AppVersion
-    - trivy image --severity CRITICAL,HIGH --skip-db-update $AppImage:$CI_COMMIT_MESSAGE
+    - trivy image --severity CRITICAL,HIGH --skip-db-update $AppImage:$AppVersion
 
     - echo "Pushing Docker image to registry"
-    - docker tag $AppImage:$CI_COMMIT_MESSAGE $registry/$AppImage:$CI_COMMIT_MESSAGE
-    - docker push $registry/$AppImage:$CI_COMMIT_MESSAGE
+    - docker tag $AppImage:$AppVersion $registry/$AppImage:$AppVersion
+    - docker push $registry/$AppImage:$AppVersion
   # when: manual
   # manual_confirmation: "Are you sure you want to build the image?"
 
@@ -74,12 +75,12 @@ Deploy Application:
     - node116
   script:
     - echo "Deploying application to server"
-    - sed -i "s/APP/$AppImage-$(echo $CI_COMMIT_MESSAGE | tr -d '\n')/g" $CI_PROJECT_DIR/nginx/conf/default.conf
+    - sed -i "s/APP/$AppImage-$(echo $AppVersion | tr -d '\n')/g" $CI_PROJECT_DIR/nginx/conf/default.conf
     - docker rm -f $frontendName
     - $frontendRunScript
-    - echo "$CI_COMMIT_MESSAGE"
+    - echo "$AppVersion"
     - docker ps -a --format '{{.Names}}' | grep '^shoeshop-'
-    - docker ps -a --format '{{.Names}}' | grep '^shoeshop-' | grep -v "^shoeshop-$CI_COMMIT_MESSAGE$"
+    - docker rm -f $(docker ps -a --format '{{.Names}}' | grep '^shoeshop-' | grep -v "^shoeshop-$AppVersion$")
 
   # when: manual
   # manual_confirmation: "Are you sure you want to deploy the application?"
@@ -108,7 +109,7 @@ Release Version:
   tags:
     - node116
   script:
-    - echo "Deployment application completed. Active version:$CI_COMMIT_MESSAGE"
+    - echo "Deployment application completed. Active version:$AppVersion"
     - trivy fs $CI_PROJECT_DIR/shoeshop --scanners vuln,secret,misconfig --no-progress --skip-dirs .git,vendor
     - echo "Building images for Production..."
     - sed -i "s/DB_HOST/$DB_HOST/g" $CI_PROJECT_DIR/shoeshop/src/main/resources/application.properties
@@ -121,11 +122,11 @@ Release Version:
 
     - echo "Running security scan on base images"
     #- docker run --rm -v $CI_PROJECT_DIR/trivy-cache:/root/.cache/trivy $registry/aquasec/trivy image --severity CRITICAL,HIGH --skip-db-update $AppImage:$AppVersion
-    - trivy image --severity CRITICAL,HIGH --skip-db-update $AppImage:$CI_COMMIT_MESSAGE
+    - trivy image --severity CRITICAL,HIGH --skip-db-update $AppImage:$AppVersion
 
     - echo "Pushing Docker image to registry"
-    - docker tag $AppImage:$CI_COMMIT_MESSAGE $registry/$AppImage:$CI_COMMIT_MESSAGE
-    - docker push $registry/$AppImage:$CI_COMMIT_MESSAGE
+    - docker tag $AppImage:$AppVersion $registry/$AppImage:$AppVersion
+    - docker push $registry/$AppImage:$AppVersion
   when: manual
   manual_confirmation: "Are you sure you want to release the version?"
   allow_failure: true
